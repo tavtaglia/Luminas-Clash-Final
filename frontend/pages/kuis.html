@@ -365,7 +365,7 @@
     <script src="/js/bgm.js"></script>
 
     <script type="module">
-        import { getQuestions, formatQuestionsForQuiz, getCardImagePath, resolveAvatarPath } from '/js/api.js';
+        import { getQuestions, formatQuestionsForQuiz, getCardImagePath, resolveAvatarPath, markQuestionAsSeen } from '/js/api.js';
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         let audioCtx = null;
 
@@ -610,6 +610,7 @@
             resetStyleTombol();
 
             const currentSoal = dataSoal[indexSoal];
+            markQuestionAsSeen(currentSoal);
             document.getElementById("teks-soal").innerText = currentSoal.pertanyaan;
 
             const labelIndeks = document.getElementById("label-indeks-soal");

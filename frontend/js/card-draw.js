@@ -1,4 +1,4 @@
-import { getCards, getCardImagePath } from '/js/api.js';
+import { getCards, getCardImagePath, shuffleArray } from '/js/api.js';
 
 export function initCardDraw({
   rarity = 'common',
@@ -50,7 +50,7 @@ export function initCardDraw({
       const pool = allCards.filter(
         (card) => card.rarity && card.rarity.toLowerCase() === rarity.toLowerCase()
       );
-      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      const shuffled = shuffleArray(pool);
       const selectedCards = shuffled.slice(0, 3);
 
       const container = document.getElementById('cards-container');
