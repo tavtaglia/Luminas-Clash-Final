@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "frontend",
+  "rewrites": [
+    { "source": "/", "destination": "/pages/index.html" },
+    { "source": "/index.html", "destination": "/pages/index.html" },
+    { "source": "/input_nama.html", "destination": "/pages/input_nama.html" },
+    { "source": "/pilih_chr.html", "destination": "/pages/pilih_chr.html" },
+    { "source": "/card_common.html", "destination": "/pages/card_common.html" },
+    { "source": "/legend_card.html", "destination": "/pages/legend_card.html" },
+    { "source": "/kuis.html", "destination": "/pages/kuis.html" },
+    { "source": "/hasil.html", "destination": "/pages/hasil.html" }
+  ]
+}

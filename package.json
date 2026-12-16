@@ -1,0 +1,17 @@
+{
+  "name": "luminas-clash",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Luminas Clash - 1v1 Educational Quiz & Card Strategy Game",
+  "scripts": {
+    "dev": "vercel dev",
+    "import:data": "node backend/import-data.js",
+    "test:connection": "node backend/test-connection.js",
+    "test:api": "node backend/test-api-local.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "mongodb": "^7.10.0"
+  }
+}

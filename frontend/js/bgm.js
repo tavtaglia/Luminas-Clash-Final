@@ -8,9 +8,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // mendeteksi halaman saat ini
     const path = window.location.pathname.toLowerCase();
     const isQuizOrCardPage =
-        path.includes("kuis.php") ||
-        path.includes("card_common.php") ||
-        path.includes("legend_card.php");
+        path.includes("kuis") ||
+        path.includes("card_common") ||
+        path.includes("legend_card");
 
     // Volume lebih pelan (0.14) saat di halaman kuis & halaman kartu serta volume normal (0.38) untuk landing page, lobby, dan halaman hasil.
     const targetVolume = isQuizOrCardPage ? 0.14 : 0.38;

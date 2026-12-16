@@ -7,7 +7,7 @@ body.bg-hasil-page::before {
     left: -10px;
     right: -10px;
     bottom: -10px;
-    background: url('no orang.jpeg') no-repeat center center / cover !important;
+    background: url('../assets/images/no orang.jpeg') no-repeat center center / cover !important;
     filter: blur(8px); /* Ubah angka ini (misal 10px) jika ingin lebih blur */
     transform: scale(1.05); /* Mencegah pinggiran putih akibat efek blur */
     z-index: -1;
@@ -22,7 +22,7 @@ body.bg-hasil-page {
     align-items: center;
     font-family: 'Raleway', sans-serif;
     
-    background: url('no orang.jpeg') !important;
+    background: url('../assets/images/no orang.jpeg') !important;
     background-size: cover !important;
     background-position: center !important;
     background-repeat: no-repeat !important;

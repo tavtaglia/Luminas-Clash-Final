@@ -15,7 +15,7 @@ body, p, span, div, a, nav a, input {
    
 @font-face {
     font-family: 'Hafigde';
-    src: url('FONT/Hafigde-vmxXD.otf') format('opentype');
+    src: local('Hafigde'), local('Plus Jakarta Sans');
 }
 
 html {
@@ -37,7 +37,7 @@ body::before {
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-image: url('no orang.jpeg');
+    background-image: url('../assets/images/no orang.jpeg');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -48,7 +48,7 @@ body::before {
 
 /* BACKGROUND HALAMAN UTAMA */
 .bg-utama {
-    background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2)), url('bg aja.png');
+    background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2)), url('../assets/images/bg aja.png');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -70,7 +70,7 @@ body::before {
 .daun {
     position: absolute;
     top: -50px;
-    background-image: url('daun.png');
+    background-image: url('../assets/images/daun.png');
     background-size: contain;
     background-repeat: no-repeat;
     animation: jatuhGugur linear infinite;

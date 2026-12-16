@@ -1,6 +1,3 @@
-<?php
-session_start();
-?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -8,8 +5,8 @@ session_start();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hasil Pertandingan - Luminas Clash</title>
-    <link rel="stylesheet" href="global.css">
-    <link rel="stylesheet" href="hasil.css">
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/hasil.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <style>
         .btn-music-toggle {
@@ -49,7 +46,7 @@ session_start();
         <div class="players-result-grid">
             <div class="player-card" id="card-p1">
                 <div class="avatar-wrapper" id="wrapper-avatar-p1">
-                    <img id="img-p1" src="avatar-cowok.png" alt="Player 1 Avatar">
+                    <img id="img-p1" src="/assets/images/avatar-cowok.png" alt="Player 1 Avatar">
                 </div>
 
                 <h2 class="player-name" id="name-p1">Challenger 1</h2>
@@ -81,7 +78,7 @@ session_start();
 
             <div class="player-card" id="card-p2">
                 <div class="avatar-wrapper" id="wrapper-avatar-p2">
-                    <img id="img-p2" src="avatar-cewek.png" alt="Player 2 Avatar">
+                    <img id="img-p2" src="/assets/images/avatar-cewek.png" alt="Player 2 Avatar">
                 </div>
 
                 <h2 class="player-name" id="name-p2">Challenger 2</h2>
@@ -119,12 +116,12 @@ session_start();
     </div>
 
     <audio id="bgMusic" loop preload="auto">
-        <source src="audio/bgm_adventure.mp3" type="audio/mpeg">
+        <source src="/assets/audio/bgm_adventure.mp3" type="audio/mpeg">
     </audio>
     <button class="btn-music-toggle" id="musicToggleBtn" title="Toggle Backsound">
         <i class="fa-solid fa-volume-high" id="musicIcon"></i>
     </button>
-    <script src="bgm.js"></script>
+    <script src="/js/bgm.js"></script>
 
     <script>
         function playVictoryFanfare() {
@@ -156,11 +153,13 @@ session_start();
             let pemenangKoin = sessionStorage.getItem("giliranPertama") || p1Name;
             let pemainKalah = (pemenangKoin === p1Name) ? p2Name : p1Name;
 
-            let avatarP1 = sessionStorage.getItem(`${pemenangKoin}_avatar`) ||
+            let rawAvatarP1 = sessionStorage.getItem(`${pemenangKoin}_avatar`) ||
                 (sessionStorage.getItem(`${pemenangKoin}_charName`) === "Cowok" ? "avatar-cowok.png" : "avatar-cewek.png");
+            let avatarP1 = rawAvatarP1.startsWith("/assets/images/") ? rawAvatarP1 : `/assets/images/${rawAvatarP1.split("/").pop()}`;
 
-            let avatarP2 = sessionStorage.getItem(`${pemainKalah}_avatar`) ||
+            let rawAvatarP2 = sessionStorage.getItem(`${pemainKalah}_avatar`) ||
                 (sessionStorage.getItem(`${pemainKalah}_charName`) === "Cowok" ? "avatar-cowok.png" : "avatar-cewek.png");
+            let avatarP2 = rawAvatarP2.startsWith("/assets/images/") ? rawAvatarP2 : `/assets/images/${rawAvatarP2.split("/").pop()}`;
 
             let hpP1 = parseInt(sessionStorage.getItem("hp_p1"));
             if (isNaN(hpP1)) hpP1 = JSON.parse(sessionStorage.getItem("hpPlayer") || "{}")[pemenangKoin] || 0;
@@ -285,7 +284,7 @@ session_start();
             sessionStorage.removeItem(`riwayat_dek_${p1}`);
             sessionStorage.removeItem(`riwayat_dek_${p2}`);
 
-            window.location.href = "kuis.php";
+            window.location.href = "kuis.html";
         }
 
         function keMenuUtama() {
@@ -297,7 +296,7 @@ session_start();
             if (savedBgmTime) sessionStorage.setItem("luminas_bgm_time", savedBgmTime);
             if (savedMuted) sessionStorage.setItem("luminas_muted", savedMuted);
 
-            window.location.href = "Tes_TA.php";
+            window.location.href = "index.html";
         }
     </script>
 </body>

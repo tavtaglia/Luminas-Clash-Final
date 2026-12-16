@@ -1,66 +1,16 @@
-<?php
-session_start();
-require_once 'koneksi.php';
+<!DOCTYPE html>
+<html lang="en">
 
-function ambilSoalPerLevel($koneksi, $level, $limit = 10) {
-    list($usec, $sec) = explode(' ', microtime());
-    $seed = (int) ($sec + ($usec * 100000));
-
-    $query = "SELECT * FROM questions WHERE level = '$level' ORDER BY RAND($seed) LIMIT $limit";
-    $result = mysqli_query($koneksi, $query);
-    $list = [];
-
-    if ($result && mysqli_num_rows($result) > 0) {
-        while ($row = mysqli_fetch_assoc($result)) {
-            $pertanyaan = isset($row['question_text']) ? $row['question_text'] : (isset($row['question']) ? $row['question'] : $row['soal']);
-            $kunciAsli  = trim(strtoupper(isset($row['answer']) ? $row['answer'] : (isset($row['correct_answer']) ? $row['correct_answer'] : $row['correct_option'])));
-
-            $rawOptions = [
-                'A' => $row['option_a'],
-                'B' => $row['option_b'],
-                'C' => $row['option_c'],
-                'D' => $row['option_d']
-            ];
-
-            $teksJawabanBenar = $rawOptions[$kunciAsli] ?? $rawOptions['A'];
-            $teksPilihan = array_values($rawOptions);
-            shuffle($teksPilihan);
-
-            $pilihanBaru = [];
-            $kunciBaru = 'A';
-            $labelOpsi = ['A', 'B', 'C', 'D'];
-
-            foreach ($teksPilihan as $index => $teks) {
-                $label = $labelOpsi[$index];
-                $pilihanBaru[] = [
-                    'opsi' => $label,
-                    'teks' => $teks
-                ];
-
-                if ($teks === $teksJawabanBenar) {
-                    $kunciBaru = $label;
-                }
-            }
-
-            $list[] = [
-                'id'         => $row['id'],
-                'level'      => strtolower($row['level'] ?? $level),
-                'pertanyaan' => $pertanyaan,
-                'kunci'      => $kunciBaru,
-                'pilihan'    => $pilihanBaru
-            ];
-        }
-    }
-    return $list;
-}
-
-$soalEasy = ambilSoalPerLevel($koneksi, 'easy', 10);
-$soalMedium = ambilSoalPerLevel($koneksi, 'medium', 10);
-$soalHard = ambilSoalPerLevel($koneksi, 'hard', 10);
-$soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
-?>
-
-<style>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis - Luminas Clash</title>
+    <link rel="stylesheet" href="/css/global.css">
+    <link rel="stylesheet" href="/css/kuis.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Valley+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
 #angka-timer,
 .timer-circle span,
 #timer-box span {
@@ -278,19 +228,6 @@ $soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
     z-index: 9998;
 }
 </style>
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kuis - Luminas Clash</title>
-    <link rel="stylesheet" href="global.css">
-    <link rel="stylesheet" href="kuis.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Valley+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 </head>
 
 <body class="bg-gameplay">
@@ -329,7 +266,7 @@ $soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
             <!-- PLAYER 1 BOX -->
             <div class="player-box p1-box" id="box-p1">
                 <div class="avatar-circle">
-                    <img src="avatar-cowok.png" id="img-p1" alt="Player 1">
+                    <img src="/assets/images/avatar-cowok.png" id="img-p1" alt="Player 1">
                 </div>
                 <div class="player-info">
                     <div class="header-name">
@@ -359,7 +296,7 @@ $soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
                     <span class="hp-text" id="text-hp-p2">HP 100%</span>
                 </div>
                 <div class="avatar-circle">
-                    <img src="avatar-cewek.png" id="img-p2" alt="Player 2">
+                    <img src="/assets/images/avatar-cewek.png" id="img-p2" alt="Player 2">
                 </div>
             </div>
         </div>
@@ -416,16 +353,17 @@ $soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
     </div>
 
     <audio id="bgMusicBattle" loop preload="auto">
-        <source src="audio/bgm_adventure.mp3" type="audio/mpeg">
+        <source src="/assets/audio/bgm_adventure.mp3" type="audio/mpeg">
     </audio>
 
     <button class="btn-music-toggle" id="musicToggleBtn" title="Toggle Audio">
         <i class="fa-solid fa-volume-high" id="musicIcon"></i>
     </button>
 
-    <script src="bgm.js"></script>
+    <script src="/js/bgm.js"></script>
 
-    <script>
+    <script type="module">
+        import { getQuestions, formatQuestionsForQuiz, getCardImagePath, resolveAvatarPath } from '/js/api.js';
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         let audioCtx = null;
 
@@ -536,16 +474,27 @@ $soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
             wrapper.classList.add("shake-hit");
         }
 
-        const bankSoalLengkap = <?php echo json_encode($soal_list); ?>;
-
         let dataSoal = [];
-        let savedSoalSession = sessionStorage.getItem("soal_babak_ini");
 
-        if (savedSoalSession) {
-            dataSoal = JSON.parse(savedSoalSession);
-        } else {
-            dataSoal = bankSoalLengkap;
+        async function loadQuizQuestions() {
+            const savedSoalSession = sessionStorage.getItem("soal_babak_ini");
+            if (savedSoalSession) {
+                try {
+                    const parsed = JSON.parse(savedSoalSession);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        dataSoal = parsed;
+                        return true;
+                    }
+                } catch (_) {}
+            }
+
+            const rawQuestions = await getQuestions(30, '', { fresh: true });
+            dataSoal = formatQuestionsForQuiz(rawQuestions);
+            if (!dataSoal.length) {
+                throw new Error('Tidak ada soal ditemukan di database.');
+            }
             sessionStorage.setItem("soal_babak_ini", JSON.stringify(dataSoal));
+            return true;
         }
 
         let player1Input = sessionStorage.getItem("player1_name") || "Player 1";
@@ -554,11 +503,15 @@ $soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
         let pemenangKoin = sessionStorage.getItem("giliranPertama") || player1Input;
         let pemainKalah = (pemenangKoin === player1Input) ? player2Input : player1Input;
 
-        let avatarP1 = sessionStorage.getItem(`${pemenangKoin}_avatar`) ||
-            (sessionStorage.getItem(`${pemenangKoin}_charName`) === "Cowok" ? "avatar-cowok.png" : "avatar-cewek.png");
+        let avatarP1 = resolveAvatarPath(
+            sessionStorage.getItem(`${pemenangKoin}_avatar`),
+            sessionStorage.getItem(`${pemenangKoin}_charName`) || "Cowok"
+        );
 
-        let avatarP2 = sessionStorage.getItem(`${pemainKalah}_avatar`) ||
-            (sessionStorage.getItem(`${pemainKalah}_charName`) === "Cowok" ? "avatar-cowok.png" : "avatar-cewek.png");
+        let avatarP2 = resolveAvatarPath(
+            sessionStorage.getItem(`${pemainKalah}_avatar`),
+            sessionStorage.getItem(`${pemainKalah}_charName`) || "Cewek"
+        );
 
         document.getElementById("name-p1").innerText = pemenangKoin;
         document.getElementById("img-p1").src = avatarP1;
@@ -645,7 +598,7 @@ $soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
                 sessionStorage.setItem("p1_name", pemenangKoin);
                 sessionStorage.setItem("p2_name", pemainKalah);
 
-                window.location.href = "hasil.php";
+                window.location.href = "hasil.html";
                 return;
             }
 
@@ -732,8 +685,8 @@ $soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
 
                 if (inventory[i]) {
                     slot.className = "slot-kartu-item";
-                    let imgPath = inventory[i].icon ? 'CARD/' + inventory[i].icon + '.png' : 'krt-blk-1.png';
-                    slot.innerHTML = `<img src="${imgPath}" alt="${inventory[i].name || 'Kartu'}" style="pointer-events: none;">`;
+                    let imgPath = getCardImagePath(inventory[i]);
+                    slot.innerHTML = `<img src="${imgPath}" alt="${inventory[i].name || 'Kartu'}" style="pointer-events: none;" onerror="this.src='/assets/images/krt-blk-1.png'">`;
 
                     if (i === kartuDipilihIndex) {
                         slot.style.border = "3.5px solid #FFDA00";
@@ -789,7 +742,7 @@ $soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
                 document.getElementById(`opsi-${opsiSalah[1]}`).style.display = "none";
                 playSFX('kartu');
                 tampilkanPopupTengah(`${giliranSaatIni} menggunakan ${kartu.name}! 2 opsi salah dihapus.`);
-            } else if (effect === "SHIELD") {
+            } else if (effect === "SHIELD" || effect === "SECOND_CHANCE") {
                 shieldAktif[giliranSaatIni] = true;
                 playSFX('kartu');
                 tampilkanPopupTengah(`${giliranSaatIni} memasang ${kartu.name}! Damage ditahan.`, "heal");
@@ -806,20 +759,26 @@ $soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
                     tampilkanPopupTengah(`${giliranSaatIni} meracuni ${musuh}! HP ${musuh} -${dmg}%`, "attack");
                 }
                 renderTurnUI();
-            } else if (effect === "HEAL") {
+            } else if (effect === "HEAL" || effect === "HP_RESTORE") {
                 let healVal = parseInt(kartu.value) || 20;
                 hpPlayer[giliranSaatIni] = Math.min(100, hpPlayer[giliranSaatIni] + healVal);
                 playSFX('kartu');
                 tampilkanPopupTengah(`${giliranSaatIni} menggunakan ${kartu.name}! HP +${healVal}%`, "heal");
                 renderTurnUI();
-            } else if (effect === "SKIP_TURN") {
+            } else if (effect === "SKIP_TURN" || effect === "DOUBLE_TURN") {
                 doubleTurnPlayer = giliranSaatIni;
                 playSFX('kartu');
                 tampilkanPopupTengah(`${giliranSaatIni} menggunakan ${kartu.name}! Giliran lawan dilewati.`);
-            } else if (effect === "DOUBLE_DAMAGE") {
+            } else if (effect === "DOUBLE_DAMAGE" || effect === "JUDGMENT_ECLIPSE") {
                 judgmentEclipseAktif[giliranSaatIni] = true;
                 playSFX('serang');
                 tampilkanPopupTengah(`${giliranSaatIni} mengaktifkan ${kartu.name}! Serangan ganda aktif!`, "attack");
+            } else if (effect === "MYSTIC_ORACLE") {
+                let currentSoal = dataSoal[indexSoal];
+                const btnKunci = document.getElementById(`opsi-${currentSoal.kunci}`);
+                if (btnKunci) btnKunci.classList.add("opsi-kunci-jawaban");
+                playSFX('kartu');
+                tampilkanPopupTengah(`${giliranSaatIni} memakai ${kartu.name}! Jawaban benar terungkap.`);
             } else if (effect === "OVERHEAL" || effect === "OVER_HEAL") {
                 let limitVal = parseInt(kartu.value) || 120;
                 playSFX('kartu');
@@ -898,7 +857,7 @@ $soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
                         simpanStateGame();
                         setTimeout(() => { playSFX('kartu'); }, 400);
                         setTimeout(() => {
-                            window.location.href = 'legend_card.php';
+                            window.location.href = 'legend_card.html';
                         }, 2200);
                         return;
                     } else if (totalBenar[pemainAktif] % 3 === 0) {
@@ -908,7 +867,7 @@ $soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
                         simpanStateGame();
                         setTimeout(() => { playSFX('kartu'); }, 400);
                         setTimeout(() => {
-                            window.location.href = 'card_common.php';
+                            window.location.href = 'card_common.html';
                         }, 2200);
                         return;
                     }
@@ -1055,7 +1014,7 @@ $soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
             sessionStorage.clear();
             if (savedBgmTime) sessionStorage.setItem("luminas_bgm_time", savedBgmTime);
             if (savedMuted) sessionStorage.setItem("luminas_muted", savedMuted);
-            window.location.href = 'Tes_TA.php';
+            window.location.href = 'index.html';
         }
 
         function bersihkanStatistikGame() {
@@ -1075,10 +1034,23 @@ $soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
             sessionStorage.removeItem(`riwayat_dek_${pemainKalah}`);
         }
 
-        window.addEventListener("DOMContentLoaded", () => {
-            cekDanTampilkanTransisiLevel(() => {
-                renderSoal();
-            });
+        window.pauseGame = pauseGame;
+        window.resumeGame = resumeGame;
+        window.restartGame = restartGame;
+        window.quitGame = quitGame;
+        window.pilihJawaban = pilihJawaban;
+        window.gunakanKartu = gunakanKartu;
+
+        window.addEventListener("DOMContentLoaded", async () => {
+            try {
+                await loadQuizQuestions();
+                cekDanTampilkanTransisiLevel(() => {
+                    renderSoal();
+                });
+            } catch (err) {
+                console.error(err);
+                document.getElementById("teks-soal").innerText = "Gagal memuat soal dari server. Pastikan koneksi dan MONGODB_URI sudah dikonfigurasi.";
+            }
         });
     </script>
 </body>

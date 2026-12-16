@@ -12,7 +12,7 @@ body.bg-common-card {
     justify-content: center;
     align-items: center;
     font-family: 'Raleway', sans-serif;
-    background: linear-gradient(rgba(23, 49, 0, 0.7), rgba(23, 49, 0, 0.7)), url('no orang.jpeg') !important;
+    background: linear-gradient(rgba(23, 49, 0, 0.7), rgba(23, 49, 0, 0.7)), url('../assets/images/no orang.jpeg') !important;
     background-size: cover !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
@@ -28,7 +28,7 @@ body.bg-legend-card {
     justify-content: center;
     align-items: center;
     font-family: 'Raleway', sans-serif;
-    background: linear-gradient(rgba(18, 38, 0, 0.75), rgba(18, 38, 0, 0.75)), url('no orang.jpeg') !important;
+    background: linear-gradient(rgba(18, 38, 0, 0.75), rgba(18, 38, 0, 0.75)), url('../assets/images/no orang.jpeg') !important;
     background-size: cover !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
