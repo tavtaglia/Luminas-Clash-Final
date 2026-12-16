@@ -1,0 +1,527 @@
+
+/* PAKSA ELEMEN PEMENANG KOIN DI ATAS TIMER KUIS MEMAKAI FONT HAFIGDE */
+#label-pemenang,
+.area-status-player #label-pemenang,
+.pemenang-koin-text {
+    font-family: 'Hafigde', sans-serif !important;
+    font-size: 1.1rem;
+    letter-spacing: 1.5px;
+    color: #173100;
+}
+   
+.bg-gameplay {
+    position: relative;
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.bg-gameplay::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-image: linear-gradient(rgba(245, 238, 200, 0.65), rgba(245, 238, 200, 0.65)), url('no orang.jpeg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(12px);
+    transform: scale(1.08);
+    z-index: -1;
+}
+
+.gameplay-wrapper {
+    max-width: 1000px;
+    margin: 35px auto 0 auto;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* HEADER HAMBURGER MENU */
+.gameplay-header {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 5px;
+    padding-right: 0;
+}
+
+.btn-pause-trigger {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px;
+    margin-right: -25px;
+}
+
+.garis-hamburger {
+    width: 28px;
+    height: 4px;
+    background-color: #173100;
+    border-radius: 4px;
+    box-shadow: 0 0 4px rgba(0,0,0,0.4);
+}
+
+/* AREA PROFIL PLAYER & TIMER */
+.area-status-player {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 25px;
+    font-family: 'Hafigde', sans-serif !important;
+
+}
+
+.player-box {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-family: 'Hafigde', sans-serif !important;
+}
+
+.avatar-circle {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #1B4000;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+    background-color: #FAF3D2;
+}
+
+.avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.player-box.turn-active .avatar-circle {
+    box-shadow: 0 0 20px #FFDA00, 0 0 35px rgba(255, 218, 0, 0.8);
+    border-color: #1B4000;
+}
+
+.player-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.player-info.align-right {
+    align-items: flex-end;
+}
+
+.header-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header-name.flex-end {
+    justify-content: flex-end;
+}
+
+.player-name {
+    font-family: 'Hafigde', sans-serif;
+    font-size: 20pt;
+    color: #1B4000;
+    font-weight: bold;
+    margin: 0;
+    text-shadow: 0px 0px 10px #FAF3D2, 0px 0px 18px #FAF3D2;
+}
+
+.badge-giliran {
+    background-color: #FFDA00;
+    color: #1B4000;
+    font-size: 10pt;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-family: 'Raleway', sans-serif;
+    border: 2px solid #1B4000;
+}
+
+.hp-bar-outer {
+    width: 200px;
+    height: 16px;
+    background-color: #ffffff;
+    border: 2.5px solid #1B4000;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.hp-bar-inner {
+    height: 100%;
+    background-color: #728D0B;
+    transition: width 0.4s ease;
+}
+
+.hp-text {
+    font-family: 'Raleway', sans-serif;
+    font-size: 10pt;
+    font-weight: 800;
+    color: #1B4000;
+}
+
+.timer-circle {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    background-color: #FFDA00;
+    border: 4px solid #1B4000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 20px rgba(255, 218, 0, 0.8);
+}
+
+.timer-circle span {
+    font-family: 'Hafigde', sans-serif;
+    font-size: 30pt;
+    color: #1B4000;
+    margin-top: -2px;
+}
+
+/* KOTAK SOAL MAIN (EFEK STROKE TEBAL DI BAWAH) */
+.kotak-soal-main {
+    width: 100%;
+    background-color: #FAF3D2;
+    border: 3px solid #1B4000;
+    border-radius: 24px;
+    padding: 30px 20px;
+    text-align: center;
+    margin-bottom: 22px;
+    box-sizing: border-box;
+    box-shadow: 0px 6px 0px #1B4000;
+}
+
+.kotak-soal-main h2 {
+    font-family: 'Valley Sans', sans-serif !important;    font-size: 22pt;
+    color: #1B4000;
+    margin: 0;
+    font-weight: 600;
+}
+
+/* CONTAINER OPSI JAWABAN */
+.container-opsi-jawaban {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+    margin-bottom: 22px;
+    box-sizing: border-box;
+}
+
+.btn-opsi {
+    background-color: #ffffff;
+    border: 3px solid #1B4000;
+    border-radius: 20px;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    width: 100%;
+    box-sizing: border-box;
+    height: 58px;
+    box-shadow: none;
+}
+
+.btn-opsi:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.btn-opsi:active {
+    transform: translateY(0);
+}
+
+.label-opsi {
+    background-color: #FFDA00;
+    color: #1B4000;
+    font-family: 'Raleway', sans-serif;
+    font-size: 13pt;
+    font-weight: 800;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid #1B4000;
+    flex-shrink: 0;
+}
+
+.teks-opsi {
+    font-family: 'Raleway', sans-serif;
+    font-size: 14pt;
+    color: #1B4000;
+    font-weight: 800;
+    flex-grow: 1;
+    text-align: left;
+    margin-left: 15px;
+}
+
+.status-jawaban-tag {
+    font-family: 'Raleway', sans-serif;
+    font-size: 10pt;
+    font-weight: bold;
+}
+
+.opsi-selected { background-color: #FFDA00 !important; }
+
+.opsi-benar {
+    background-color: #728D0B !important;
+    border-color: #1B4000 !important;
+}
+
+.opsi-benar .teks-opsi, .opsi-benar .status-jawaban-tag { color: #FAF3D2 !important; }
+
+.opsi-salah {
+    background-color: #FAF3D2 !important;
+    border: 2.5px dashed #1B4000 !important;
+}
+
+.opsi-salah .status-jawaban-tag { color: #d9534f !important; }
+
+/* PANEL KARTU BOTTOM (EFEK STROKE TEBAL DI BAWAH) */
+.panel-kartu-bottom {
+    width: 100%;
+    background-color: #FAF3D2;
+    border: 3.5px solid #1B4000;
+    border-radius: 24px;
+    padding: 16px 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    box-shadow: 0px 6px 0px #1B4000;
+}
+
+.progress-win-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.progress-win-section h4 {
+    font-family: 'Hafigde', sans-serif;
+    margin: 0;
+    color: #1B4000;
+    font-size: 16pt;
+}
+
+.indikator-win-dots {
+    display: flex;
+    gap: 8px;
+    margin: 2px 0;
+}
+
+.dot-win {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #1B4000;
+    background-color: #ffffff;
+}
+
+.dot-win.active { background-color: #FFDA00; }
+
+.progress-win-section p {
+    font-family: 'Raleway', sans-serif;
+    font-size: 9.5pt;
+    color: #333333;
+    margin: 0;
+    font-weight: 600;
+}
+
+.slot-kartu-container {
+    display: flex;
+    gap: 12px;
+}
+
+.slot-kartu-item {
+    width: 55px;
+    height: 75px;
+    border: 2.5px solid #1B4000;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #ffffff;
+    box-shadow: 0px 3px 0px #1B4000;
+}
+
+.slot-kartu-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.slot-kartu-item.kosong {
+    background-color: rgba(27, 64, 0, 0.05);
+    border: 2px dashed #C2A052;
+    box-shadow: none;
+}
+
+.btn-gunakan-kartu {
+    background-color: #FFDA00;
+    color: #1B4000;
+    border: 3px solid #1B4000;
+    border-radius: 30px;
+    padding: 10px 24px;
+    font-family: 'Hafigde', sans-serif;
+    font-size: 12pt;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: none;
+}
+
+.btn-gunakan-kartu:hover {
+    background-color: #FAF3D2;
+    transform: translateY(-2px);
+}
+
+.btn-gunakan-kartu:active { transform: translateY(0); }
+
+.footer-hint {
+    font-family: 'Raleway', sans-serif;
+    font-size: 11pt;
+    color: #1B4000;
+    margin-top: 12px;
+    font-weight: 700;
+    text-shadow: 0px 0px 8px #FAF3D2;
+}
+
+/* OVERLAY PAUSE CARD */
+#overlay-pause {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+.overlay-sembunyi {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+}
+.pause-card {
+    background-color: #FAF3D2;
+    border: 4px solid #1B4000;
+    border-radius: 25px;
+    padding: 30px 40px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+.pause-card h2 {
+    font-family: 'Hafigde', sans-serif;
+    font-size: 32pt;
+    color: #1B4000;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.pause-menu-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pause-menu-btns button { width: 220px; }
+
+/* ==========================================
+   EFEK FEEDBACK JAWABAN (WARNA PALETTE)
+   ========================================== */
+
+/* Opsional: Badge Tambahan Di Samping Opsi */
+.badge-feedback {
+    margin-left: auto;
+    font-size: 0.85rem;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+/* 1. TAMPILAN JAWABAN BENAR */
+.btn-opsi.opsi-benar {
+    background-color: #1B4000 !important;
+    color: #FFFFFF !important;
+    border: 2px solid #173100 !important;
+    box-shadow: 0 0 12px rgba(27, 64, 0, 0.4) !important;
+}
+
+.btn-opsi.opsi-benar .label-opsi {
+    background-color: #7E8407 !important;
+    color: #FFFFFF !important;
+}
+
+/* 2. TAMPILAN JAWABAN SALAH (DASHED BORDER) */
+.btn-opsi.opsi-salah {
+    background-color: #FAF3D2 !important;
+    color: #173100 !important;
+    border: 2px dashed #173100 !important;
+}
+
+.btn-opsi.opsi-salah .label-opsi {
+    background-color: #FFDA00 !important;
+    color: #173100 !important;
+}
+
+/* 3. TAMPILAN KUNCI JAWABAN ASLI (SAAT USER SALAH TEBAK) */
+.btn-opsi.opsi-kunci-jawaban {
+    background-color: #FFFFFF !important;
+    color: #173100 !important;
+    border: 2px solid #7E8407 !important;
+}
+
+.btn-opsi.opsi-kunci-jawaban .label-opsi {
+    background-color: #7E8407 !important;
+    color: #FFFFFF !important;
+}
+
+/* 4. REDUPKAN OPSI LAIN SAAT PERMANDIAN JAWABAN */
+.btn-opsi.opsi-disabled {
+    opacity: 0.45 !important;
+    filter: grayscale(40%);
+}
+
+/* POPUP BADGE (+1 Point! / HP -10%) DI DEKAT PROFILE */
+.badge-pop-status {
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #FFDA00;
+    color: #173100;
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 12px;
+    border: 1.5px solid #173100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    animation: popupFloat 0.5s ease-out forwards;
+    z-index: 10;
+}
+
+.badge-pop-status.salah-hp {
+    background-color: #FAE36C;
+}
+
+@keyframes popupFloat {
+    0% { opacity: 0; transform: translate(-50%, 5px); }
+    100% { opacity: 1; transform: translate(-50%, -5px); }
+}

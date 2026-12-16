@@ -1,0 +1,66 @@
+[
+  {
+    "name": "Time Freeze",
+    "rarity": "common",
+    "effect_code": "time_freeze",
+    "value": 10,
+    "description": "Menghentikan waktu sementara pada pertanyaan yang sedang berlangsung",
+    "icon": "time-freeze"
+  },
+  {
+    "name": "Eliminator",
+    "rarity": "common",
+    "effect_code": "eliminator",
+    "value": 15,
+    "description": "Menghilangkan dua pilihan jawaban yang salah",
+    "icon": "eliminator"
+  },
+  {
+    "name": "Shield",
+    "rarity": "common",
+    "effect_code": "shield",
+    "value": 20,
+    "description": "Melindungi Challenger dari serangan lawan atau menghindari pengurangan HP akibat jawaban salah",
+    "icon": "shield"
+  },
+  {
+    "name": "Second Chance",
+    "rarity": "common",
+    "effect_code": "second_chance",
+    "value": 25,
+    "description": "Memberikan kesempatan kedua untuk menjawab pertanyaan yang sama",
+    "icon": "second-chance"
+  },
+  {
+    "name": "HP Restore",
+    "rarity": "common",
+    "effect_code": "hp_restore",
+    "value": 30,
+    "description": "Memulihkan HP sebesar 10%",
+    "icon": "hp-restore"
+  },
+  {
+    "name": "Judgment Eclipse",
+    "rarity": "legendary",
+    "effect_code": "judgment_eclipse",
+    "value": 50,
+    "description": "Melewati giliran lawan sekali (lawan tidak bisa menjawab soal berikutnya)",
+    "icon": "judgment-eclipse"
+  },
+  {
+    "name": "Double Turn",
+    "rarity": "legendary",
+    "effect_code": "double_turn",
+    "value": 60,
+    "description": "Pemain mendapat kesempatan menjawab 2 soal berturut-turut",
+    "icon": "double-turn"
+  },
+  {
+    "name": "Mystic Oracle",
+    "rarity": "legendary",
+    "effect_code": "mystic_oracle",
+    "value": 70,
+    "description": "Menampilkan jawaban yang benar untuk pertanyaan saat ini",
+    "icon": "mystic-oracle"
+  }
+]

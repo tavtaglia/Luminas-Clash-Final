@@ -1,0 +1,246 @@
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #FAF3D2;
+    padding: 16px 30px;
+    border-radius: 40px;
+    width: 1150px;
+    height: 40px;
+    margin: 20px auto;
+    font-family: 'Hafigde', sans-serif;
+    font-weight: 400; 
+    border: 2px solid #1B4000;
+    color: #1B4000;
+    position: relative;
+    z-index: 20;
+}
+
+header h1 {
+    font-size: 20pt;
+    margin: 0;
+}
+
+nav {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+}
+
+nav a {
+    margin-left: 20px;
+    margin-right: 20px;
+    text-decoration: none;
+    font-weight: 800;
+    color: #1B4000;
+    font-family: "Valley Sans", sans-serif;
+}
+
+.scroll-wrapper {
+    position: relative;
+    z-index: 5;
+    padding-top: 20px;
+    height: 100vh;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.center {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    margin-top: 80px;
+}
+
+.center h1 {
+    font-family: 'Hafigde', sans-serif;
+    font-weight: 400; 
+    color: #1B4000;
+    font-size: 56pt;
+    margin-top: 0;
+    margin-bottom: 5px;
+    text-shadow: 0px 0px 20px #FAF3D2, 0px 0px 35px #FAF3D2, 0px 0px 50px #FAF3D2;
+}
+
+.center h3 {
+    font-family: "Hafigde", sans-serif;
+    font-weight: bold;
+    font-size: 30pt;
+    color: #173100;
+    margin-top: 20px;
+    margin-bottom: 40px;
+    text-shadow: 0px 0px 20px #FAF3D2, 0px 0px 35px #FAF3D2, 0px 0px 50px #FAF3D2;
+}
+
+.btn-play {
+    opacity: 0;
+    transform: translateY(40px);
+    position: relative;
+    z-index: 12;
+}
+
+.karakter-orang {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    object-fit: contain; 
+    object-position: bottom center;
+    transform: translateY(100%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* SEKSI HALAMAN DUA (BG2 & ABOUT US) */
+.section-sambungan {
+    position: relative;
+    width: 100%;
+    min-height: 200vh;
+    background-image: url('bg2.png');
+    background-size: cover;
+    background-position: top center;
+    background-repeat: no-repeat;
+    z-index: 10 !important;
+    margin-top: -1px;
+}
+
+.seksi-about {
+    min-height: 80vh;
+    padding: 70px 15%;
+    text-align: center;
+    color: #FAF3D2;
+    position: relative;
+    z-index: 10;
+}
+
+.seksi-about h2 {
+    font-family: 'Hafigde', sans-serif;
+    font-size: 36pt;
+    margin-bottom: 10px;
+    color: #FAF3D2;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.container-kartu {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 400px;
+    margin-top: 10px;
+    perspective: 700px;
+    z-index: 15;
+}
+
+.kartu-wrapper {
+    position: absolute;
+    width: 320px;
+    height: 480px;
+    cursor: pointer;
+}
+
+.kartu-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.kartu-wrapper.flipped .kartu-inner {
+    transform: rotateY(180deg);
+}
+
+.kartu-depan, .kartu-belakang {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.kartu-depan img, .kartu-belakang img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.kartu-belakang {
+    transform: rotateY(180deg);
+}
+
+/* ==========================================
+   OVERLAY TRANSISI TOMBOL PLAY NOW
+   ========================================== */
+#page-transition-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(circle, #1B4000 0%, #173100 100%);
+    z-index: 99999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* Mulai dari bawah luar layar */
+    transform: translateY(100%);
+    transition: transform 0.6s cubic-bezier(0.77, 0, 0.175, 1);
+    pointer-events: none;
+}
+
+/* Saat aktif, tirai naik menutupi layar */
+#page-transition-overlay.active {
+    transform: translateY(0%);
+    pointer-events: all;
+}
+
+.transition-content {
+    text-align: center;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.4s ease 0.3s, transform 0.4s ease 0.3s;
+}
+
+#page-transition-overlay.active .transition-content {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.transition-text {
+    font-family: 'Valley Sans', 'Raleway', sans-serif;
+    font-size: 3.2rem;
+    color: #FFDA00;
+    letter-spacing: 4px;
+    margin: 0 0 15px 0;
+    text-shadow: 0 0 20px rgba(255, 218, 0, 0.6);
+}
+
+.transition-loader {
+    width: 80px;
+    height: 4px;
+    background: #FAF3D2;
+    margin: 0 auto;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+}
+
+.transition-loader::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: #FFDA00;
+    animation: loaderSlide 1s infinite;
+}
+
+@keyframes loaderSlide {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}

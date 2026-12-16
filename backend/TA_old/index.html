@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- PANGGIL GLOBAL & LANDING CSS -->
+    <link rel="stylesheet" href="global.css">
+    <link rel="stylesheet" href="landing.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Valley+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <title>LUMINAS CLASH</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+</head>
+
+<body class="bg-utama">
+
+    <!-- HEADER / NAVBAR -->
+    <header>
+        <h1>LUMINAS CLASH</h1>
+        <nav>
+            <a href="#about-us">About us</a>
+            <a href="htp.html">How to play</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+    </header>
+
+    <!-- AREA HERO / ANIMASI SCROLL FIRST PAGE -->
+    <div class="scroll-wrapper">
+        <div class="center">
+            <h1><strong>LUMINAS CLASH</strong></h1>
+            <h3>Knowledge is Your Greatest Weapon.</h3>
+            <div class="btn-box">
+                <button class="btn-play" onclick="window.location.href='input_nama.php'">PLAY NOW</button>
+            </div>
+        </div>
+
+        <!-- Karakter PNG -->
+        <img class="karakter-orang" src="orang aja.png" alt="Karakter">
+    </div>
+
+    <!-- SEKSI HALAMAN DUA (BACKGROUND BG2 & ABOUT US) -->
+    <section class="section-sambungan" id="about-us">
+        <div class="seksi-about">
+            <h2>ABOUT US</h2>
+<!-- WADAH KARTU 3D -->
+        <div class="container-kartu">
+            <!-- Kartu 1 -->
+            <div class="kartu-wrapper" id="kartu1">
+                <div class="kartu-inner">
+                    <div class="kartu-depan">
+                        <img src="krt-blk-1.png" alt="Kartu Belakang 1">
+                    </div>
+                    <div class="kartu-belakang">
+                        <img src="krt-org-kl.png" alt="Orang KL">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu 2 -->
+            <div class="kartu-wrapper" id="kartu2">
+                <div class="kartu-inner">
+                    <div class="kartu-depan">
+                        <img src="krt-blk-2.png" alt="Kartu Belakang 2">
+                    </div>
+                    <div class="kartu-belakang">
+                        <img src="krt-org-rj.png" alt="Orang RJ">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu 3 -->
+            <div class="kartu-wrapper" id="kartu3">
+                <div class="kartu-inner">
+                    <div class="kartu-depan">
+                        <img src="krt-blk-3.png" alt="Kartu Belakang 3">
+                    </div>
+                    <div class="kartu-belakang">
+                        <img src="krt-org-bt.png" alt="Orang BT">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <!-- WADAH DAUN GUGUR -->
+    <div class="wadah-daun" id="wadahDaun"></div>
+
+    <!-- SCRIPT EFEK DAUN -->
+    <script>
+        const wadah = document.getElementById('wadahDaun');
+        const jumlahDaun = 15;
+
+        for (let i = 0; i < jumlahDaun; i++) {
+            const daun = document.createElement('div');
+            daun.classList.add('daun');
+            
+            const ukuran = Math.random() * 20 + 20; 
+            daun.style.width = `${ukuran}px`;
+            daun.style.height = `${ukuran}px`;
+            daun.style.left = `${Math.random() * 100}%`;
+            daun.style.animationDuration = `${Math.random() * 5 + 5}s`;
+            daun.style.animationDelay = `${Math.random() * 5}s`;
+
+            wadah.appendChild(daun);
+        }
+    </script>
+
+    <!-- SCRIPT GSAP ANIMASI -->
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        let tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: ".scroll-wrapper",
+                start: "top top",
+                end: "+=150%",
+                scrub: 1,
+                pin: true
+            }
+        });
+
+        tl
+        // 1. Judul LUMINAS CLASH mengecil + meluncur naik
+        .to(".center h1", {
+            scale: 0.75,
+            y: -70,
+            duration: 1
+        }, 0)
+
+        // 2. Tagline naik
+        .to(".center h3", {
+            y: -70,
+            duration: 1
+        }, 0)
+
+        // 3. Karakter meluncur naik
+        .to(".karakter-orang", {
+            y: "0%",
+            duration: 1
+        }, 0)
+
+        // 4. Tombol PLAY NOW muncul
+        .to(".btn-play", {
+            opacity: 1,
+            y: 0,
+            duration: 0.8
+        }, 0.3);
+        // TIMELINE ANIMASI KARTU ABOUT US
+let tlKartu = gsap.timeline({
+    scrollTrigger: {
+        trigger: "#about-us",
+        start: "top 50%", 
+        toggleActions: "play none none none"
+    }
+});
+
+tlKartu
+    // STEP 1 (Desktop 2): Menyebar lebih lebar (380px) dengan gerakan lambat
+    .to("#kartu1", { x: -380, duration: 1.5, ease: "power2.out" })
+    .to("#kartu3", { x: 380, duration: 1.5, ease: "power2.out" }, "<")
+
+    // STEP 2 (Desktop 3): Kartu Pertama Dibalik
+    .to("#kartu1", {
+        duration: 0.5,
+        onComplete: () => document.getElementById("kartu1").classList.add("flipped")
+    }, "+=0.6")
+
+    // STEP 3 (Desktop 5): Kartu Kedua Dibalik
+    .to("#kartu2", {
+        duration: 0.5,
+        onComplete: () => document.getElementById("kartu2").classList.add("flipped")
+    }, "+=0.5")
+
+    // STEP 4 (Desktop 4): Kartu Ketiga Dibalik
+    .to("#kartu3", {
+        duration: 0.5,
+        onComplete: () => document.getElementById("kartu3").classList.add("flipped")
+    }, "+=0.5");
+    </script>
+    
+</body>
+</html>

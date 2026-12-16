@@ -1,0 +1,1086 @@
+<?php
+session_start();
+require_once 'koneksi.php';
+
+function ambilSoalPerLevel($koneksi, $level, $limit = 10) {
+    list($usec, $sec) = explode(' ', microtime());
+    $seed = (int) ($sec + ($usec * 100000));
+
+    $query = "SELECT * FROM questions WHERE level = '$level' ORDER BY RAND($seed) LIMIT $limit";
+    $result = mysqli_query($koneksi, $query);
+    $list = [];
+
+    if ($result && mysqli_num_rows($result) > 0) {
+        while ($row = mysqli_fetch_assoc($result)) {
+            $pertanyaan = isset($row['question_text']) ? $row['question_text'] : (isset($row['question']) ? $row['question'] : $row['soal']);
+            $kunciAsli  = trim(strtoupper(isset($row['answer']) ? $row['answer'] : (isset($row['correct_answer']) ? $row['correct_answer'] : $row['correct_option'])));
+
+            $rawOptions = [
+                'A' => $row['option_a'],
+                'B' => $row['option_b'],
+                'C' => $row['option_c'],
+                'D' => $row['option_d']
+            ];
+
+            $teksJawabanBenar = $rawOptions[$kunciAsli] ?? $rawOptions['A'];
+            $teksPilihan = array_values($rawOptions);
+            shuffle($teksPilihan);
+
+            $pilihanBaru = [];
+            $kunciBaru = 'A';
+            $labelOpsi = ['A', 'B', 'C', 'D'];
+
+            foreach ($teksPilihan as $index => $teks) {
+                $label = $labelOpsi[$index];
+                $pilihanBaru[] = [
+                    'opsi' => $label,
+                    'teks' => $teks
+                ];
+
+                if ($teks === $teksJawabanBenar) {
+                    $kunciBaru = $label;
+                }
+            }
+
+            $list[] = [
+                'id'         => $row['id'],
+                'level'      => strtolower($row['level'] ?? $level),
+                'pertanyaan' => $pertanyaan,
+                'kunci'      => $kunciBaru,
+                'pilihan'    => $pilihanBaru
+            ];
+        }
+    }
+    return $list;
+}
+
+$soalEasy = ambilSoalPerLevel($koneksi, 'easy', 10);
+$soalMedium = ambilSoalPerLevel($koneksi, 'medium', 10);
+$soalHard = ambilSoalPerLevel($koneksi, 'hard', 10);
+$soal_list = array_merge($soalEasy, $soalMedium, $soalHard);
+?>
+
+<style>
+#angka-timer,
+.timer-circle span,
+#timer-box span {
+    font-family: 'Hafigde', sans-serif !important;
+    font-weight: 900 !important;
+    font-size: 3rem !important;
+    line-height: 1 !important;
+    color: #173100 !important;
+    transition: color 0.35s ease;
+}
+#name-p1, #name-p2 {
+    font-family: 'Hafigde', sans-serif !important;
+    font-size: 2rem !important;
+}
+
+.timer-circle {
+    position: relative !important;
+    transition: box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.timer-urgent {
+    box-shadow: 0 0 14px rgba(198, 40, 40, 0.45) !important;
+    border-color: #C62828 !important;
+}
+
+.badge-pop-status {
+    position: absolute !important;
+    top: -45px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    font-family: 'Hafigde', sans-serif !important;
+    font-size: 1.15rem !important;
+    font-weight: 900 !important;
+    color: #173100 !important;
+    background-color: #FFDA00 !important;
+    border: 2px solid #173100 !important;
+    border-radius: 20px !important;
+    padding: 4px 16px !important;
+    white-space: nowrap !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25) !important;
+    z-index: 99 !important;
+    animation: popCenter 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards !important;
+}
+
+@keyframes popCenter {
+    0% { transform: translate(-50%, 10px) scale(0.7); opacity: 0; }
+    100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+}
+
+.center-battle-toast,
+.center-battle-toast.toast-heal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.85);
+    background: rgba(23, 49, 0, 0.96);
+    border: 3px solid #FFDA00;
+    color: #FAF3D2;
+    padding: 18px 34px;
+    border-radius: 20px;
+    font-family: 'Hafigde', 'Valley Sans', sans-serif !important;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+    text-align: center;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7), 0 0 25px rgba(255, 218, 0, 0.35);
+    z-index: 99999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    max-width: 85vw;
+}
+
+.center-battle-toast.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.center-battle-toast.toast-attack {
+    background: rgba(210, 16, 16, 0.88);
+    border-color: #c40909;
+    color: #fefafa;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), 0 0 25px rgba(196, 9, 9, 0.45);
+}
+
+@keyframes screenShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+}
+.shake-hit {
+    animation: screenShake 0.4s ease-in-out;
+}
+
+.footer-hint {
+    text-align: center !important;
+    margin: 4px 0 10px 0 !important;
+    font-family: 'Hafigde', sans-serif !important;
+    font-weight: 800 !important;
+    font-size: 1.05rem !important;
+    color: #173100 !important;
+    letter-spacing: 0.5px;
+}
+
+.area-info-progress-soal {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 15px;
+    margin-bottom: 10px;
+}
+
+#label-indeks-soal {
+    font-family: 'Hafigde', sans-serif !important;
+    font-size: 1.2rem !important;
+    font-weight: 900 !important;
+    color: #173100 !important;
+    letter-spacing: 1px;
+}
+
+.badge-level-soal {
+    font-family: 'Hafigde', sans-serif !important;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.level-easy { background-color: #184c1b; color: #FFFFFF; }
+.level-medium { background-color: #FFDA00; color: #173100; }
+.level-hard { background-color: #a0201e; color: #FFFFFF; }
+
+#overlay-transisi-level {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(23, 49, 0, 0.92);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease-in-out;
+}
+
+#overlay-transisi-level.aktif {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.card-transisi-level {
+    background: #FFDA00;
+    border: 4px solid #1b4d1d;
+    border-radius: 24px;
+    padding: 30px 45px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    transform: scale(0.8);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#overlay-transisi-level.aktif .card-transisi-level {
+    transform: scale(1);
+}
+
+.card-transisi-level h3 {
+    font-family: 'Hafigde', sans-serif !important;
+    font-size: 1.5rem;
+    color: #173100;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.card-transisi-level h1 {
+    font-family: 'Hafigde', sans-serif !important;
+    font-size: 3rem;
+    margin: 10px 0;
+    text-shadow: 2px 2px 0px rgba(255,255,255,0.6);
+}
+
+.card-transisi-level p {
+    font-family: 'Valley Sans', sans-serif;
+    font-size: 1.1rem;
+    color: #173100;
+    font-weight: 600;
+    margin: 0;
+}
+
+.btn-music-toggle {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(23, 49, 0, 0.9);
+    border: 2px solid #FFDA00;
+    color: #FFDA00;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 9998;
+}
+</style>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis - Luminas Clash</title>
+    <link rel="stylesheet" href="global.css">
+    <link rel="stylesheet" href="kuis.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Valley+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+
+<body class="bg-gameplay">
+
+    <div id="battleToast" class="center-battle-toast"></div>
+
+    <div id="overlay-pause" class="overlay-sembunyi">
+        <div class="pause-card">
+            <h2>GAME PAUSED</h2>
+            <div class="pause-menu-btns">
+                <button onclick="resumeGame()">Continue</button>
+                <button onclick="restartGame()">Restart</button>
+                <button onclick="quitGame()">Quit Game</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="overlay-transisi-level">
+        <div class="card-transisi-level">
+            <h3 id="subjudul-level-transisi">BABAK BERIKUTNYA</h3>
+            <h1 id="nama-level-transisi" style="color: #173100;">LEVEL MEDIUM</h1>
+            <p id="pesan-level-transisi">Tingkat kesulitan meningkat. Fokus dan atur ulang strategimu.</p>
+        </div>
+    </div>
+
+    <div class="gameplay-wrapper" id="gameplayContainer">
+        <div class="gameplay-header">
+            <div class="btn-pause-trigger" onclick="pauseGame()">
+                <div class="garis-hamburger"></div>
+                <div class="garis-hamburger"></div>
+                <div class="garis-hamburger"></div>
+            </div>
+        </div>
+
+        <div class="area-status-player">
+            <!-- PLAYER 1 BOX -->
+            <div class="player-box p1-box" id="box-p1">
+                <div class="avatar-circle">
+                    <img src="avatar-cowok.png" id="img-p1" alt="Player 1">
+                </div>
+                <div class="player-info">
+                    <div class="header-name">
+                        <span class="player-name" id="name-p1">Player 1</span>
+                        <span class="badge-giliran" id="badge-p1">Giliran</span>
+                    </div>
+                    <div class="hp-bar-outer">
+                        <div class="hp-bar-inner" id="hp-p1" style="width: 100%;"></div>
+                    </div>
+                    <span class="hp-text" id="text-hp-p1">HP 100%</span>
+                </div>
+            </div>
+
+            <div class="timer-circle" id="timer-box">
+                <span id="angka-timer">20</span>
+            </div>
+
+            <div class="player-box p2-box" id="box-p2">
+                <div class="player-info align-right">
+                    <div class="header-name flex-end">
+                        <span class="badge-giliran" id="badge-p2" style="display: none;">Giliran</span>
+                        <span class="player-name" id="name-p2">Player 2</span>
+                    </div>
+                    <div class="hp-bar-outer">
+                        <div class="hp-bar-inner" id="hp-p2" style="width: 100%;"></div>
+                    </div>
+                    <span class="hp-text" id="text-hp-p2">HP 100%</span>
+                </div>
+                <div class="avatar-circle">
+                    <img src="avatar-cewek.png" id="img-p2" alt="Player 2">
+                </div>
+            </div>
+        </div>
+
+        <div class="kotak-soal-main">
+            <h2 id="teks-soal">Loading Soal...</h2>
+        </div>
+
+        <p class="footer-hint">Pilih jawaban sebelum waktu habis</p>
+
+        <div class="container-opsi-jawaban">
+            <button class="btn-opsi" id="opsi-A" onclick="pilihJawaban('A')">
+                <span class="label-opsi">A</span>
+                <span class="teks-opsi" id="teks-A">Pilihan A</span>
+            </button>
+            <button class="btn-opsi" id="opsi-B" onclick="pilihJawaban('B')">
+                <span class="label-opsi">B</span>
+                <span class="teks-opsi" id="teks-B">Pilihan B</span>
+            </button>
+            <button class="btn-opsi" id="opsi-C" onclick="pilihJawaban('C')">
+                <span class="label-opsi">C</span>
+                <span class="teks-opsi" id="teks-C">Pilihan C</span>
+            </button>
+            <button class="btn-opsi" id="opsi-D" onclick="pilihJawaban('D')">
+                <span class="label-opsi">D</span>
+                <span class="teks-opsi" id="teks-D">Pilihan D</span>
+            </button>
+        </div>
+
+        <div class="panel-kartu-bottom">
+            <div class="progress-win-section">
+                <h4>Progress kartu</h4>
+                <div class="indikator-win-dots">
+                    <span class="dot-win" id="dot-1"></span>
+                    <span class="dot-win" id="dot-2"></span>
+                    <span class="dot-win" id="dot-3"></span>
+                </div>
+                <p id="keterangan-turn">Giliran pemain dimulai. Pilih satu jawaban!</p>
+            </div>
+
+            <div class="slot-kartu-container" id="slot-kartu-container">
+                <div class="slot-kartu-item kosong" id="slot-0"></div>
+                <div class="slot-kartu-item kosong" id="slot-1"></div>
+                <div class="slot-kartu-item kosong" id="slot-2"></div>
+            </div>
+
+            <button class="btn-gunakan-kartu" id="btn-pakai-kartu" onclick="gunakanKartu()">Gunakan kartu</button>
+        </div>
+
+        <div class="area-info-progress-soal">
+            <span id="label-indeks-soal">Soal ke-1 dari 30 soal</span>
+            <span id="label-level-badge" class="badge-level-soal level-easy">EASY</span>
+        </div>
+    </div>
+
+    <audio id="bgMusicBattle" loop preload="auto">
+        <source src="audio/bgm_adventure.mp3" type="audio/mpeg">
+    </audio>
+
+    <button class="btn-music-toggle" id="musicToggleBtn" title="Toggle Audio">
+        <i class="fa-solid fa-volume-high" id="musicIcon"></i>
+    </button>
+
+    <script src="bgm.js"></script>
+
+    <script>
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function ensureAudioCtx() {
+            if (!audioCtx) audioCtx = new AudioContextClass();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function isMuted() {
+            return sessionStorage.getItem("luminas_muted") === "true";
+        }
+
+        ["pointerdown", "keydown", "touchstart"].forEach(evt => {
+            document.addEventListener(evt, ensureAudioCtx, { passive: true, once: true });
+        });
+
+        function playSFX(jenis) {
+            if (isMuted()) return;
+            ensureAudioCtx();
+            const now = audioCtx.currentTime;
+
+            if (jenis === 'benar') {
+                [523.25, 659.25, 783.99].forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                    gain.gain.setValueAtTime(0.16, now + i * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + i * 0.08);
+                    osc.stop(now + i * 0.08 + 0.25);
+                });
+            } else if (jenis === 'salah') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.linearRampToValueAtTime(110, now + 0.35);
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.38);
+            } else if (jenis === 'serang') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(750, now);
+                osc.frequency.exponentialRampToValueAtTime(95, now + 0.32);
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.34);
+            } else if (jenis === 'kartu') {
+                [660, 880, 1100, 1320].forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.07);
+                    gain.gain.setValueAtTime(0.15, now + i * 0.07);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.3);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + i * 0.07);
+                    osc.stop(now + i * 0.07 + 0.3);
+                });
+            } else if (jenis === 'clock_tick') {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(820, now);
+                osc.frequency.exponentialRampToValueAtTime(420, now + 0.035);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.11, now + 0.005);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.045);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            }
+        }
+
+        let battleToastTimer;
+        function tampilkanPopupTengah(teks, tipe = "default", durasi = 1700) {
+            const toast = document.getElementById("battleToast");
+            toast.innerHTML = teks;
+            toast.className = "center-battle-toast show";
+            if (tipe === "attack") toast.classList.add("toast-attack");
+            if (tipe === "heal") toast.classList.add("toast-heal");
+
+            clearTimeout(battleToastTimer);
+            battleToastTimer = setTimeout(() => {
+                toast.classList.remove("show");
+            }, durasi);
+        }
+
+        function efekGuncangLayar() {
+            const wrapper = document.getElementById("gameplayContainer");
+            wrapper.classList.remove("shake-hit");
+            void wrapper.offsetWidth;
+            wrapper.classList.add("shake-hit");
+        }
+
+        const bankSoalLengkap = <?php echo json_encode($soal_list); ?>;
+
+        let dataSoal = [];
+        let savedSoalSession = sessionStorage.getItem("soal_babak_ini");
+
+        if (savedSoalSession) {
+            dataSoal = JSON.parse(savedSoalSession);
+        } else {
+            dataSoal = bankSoalLengkap;
+            sessionStorage.setItem("soal_babak_ini", JSON.stringify(dataSoal));
+        }
+
+        let player1Input = sessionStorage.getItem("player1_name") || "Player 1";
+        let player2Input = sessionStorage.getItem("player2_name") || "Player 2";
+
+        let pemenangKoin = sessionStorage.getItem("giliranPertama") || player1Input;
+        let pemainKalah = (pemenangKoin === player1Input) ? player2Input : player1Input;
+
+        let avatarP1 = sessionStorage.getItem(`${pemenangKoin}_avatar`) ||
+            (sessionStorage.getItem(`${pemenangKoin}_charName`) === "Cowok" ? "avatar-cowok.png" : "avatar-cewek.png");
+
+        let avatarP2 = sessionStorage.getItem(`${pemainKalah}_avatar`) ||
+            (sessionStorage.getItem(`${pemainKalah}_charName`) === "Cowok" ? "avatar-cowok.png" : "avatar-cewek.png");
+
+        document.getElementById("name-p1").innerText = pemenangKoin;
+        document.getElementById("img-p1").src = avatarP1;
+
+        document.getElementById("name-p2").innerText = pemainKalah;
+        document.getElementById("img-p2").src = avatarP2;
+
+        let giliranSaatIni = sessionStorage.getItem("giliranAktif") || pemenangKoin;
+        let hpPlayer = JSON.parse(sessionStorage.getItem("hpPlayer")) || {
+            [pemenangKoin]: 100,
+            [pemainKalah]: 100
+        };
+        let totalBenar = JSON.parse(sessionStorage.getItem("totalBenar")) || {
+            [pemenangKoin]: 0,
+            [pemainKalah]: 0
+        };
+        let streakBeruntun = JSON.parse(sessionStorage.getItem("streakBeruntun")) || {
+            [pemenangKoin]: 0,
+            [pemainKalah]: 0
+        };
+        let indexSoal = parseInt(sessionStorage.getItem("indexSoal")) || 0;
+
+        let shieldAktif = JSON.parse(sessionStorage.getItem("shieldAktif")) || {
+            [pemenangKoin]: false,
+            [pemainKalah]: false
+        };
+        let doubleTurnPlayer = sessionStorage.getItem("doubleTurnPlayer") || null;
+        let judgmentEclipseAktif = JSON.parse(sessionStorage.getItem("judgmentEclipseAktif")) || {
+            [pemenangKoin]: false,
+            [pemainKalah]: false
+        };
+
+        let timerVal = 20;
+        let timerInterval = null;
+        let isPaused = false;
+        let isTimerFrozen = false;
+        let lockJawaban = false;
+        let kartuDipilihIndex = -1;
+
+        function cekDanTampilkanTransisiLevel(callback) {
+            const overlay = document.getElementById("overlay-transisi-level");
+            const txtSub = document.getElementById("subjudul-level-transisi");
+            const txtTitle = document.getElementById("nama-level-transisi");
+            const txtPesan = document.getElementById("pesan-level-transisi");
+
+            if (indexSoal === 10) {
+                txtSub.innerText = "BABAK KEDUA";
+                txtTitle.innerText = "LEVEL MEDIUM";
+                txtTitle.style.color = "#173100";
+                txtPesan.innerText = "Pertanyaan lebih kompleks. Gunakan kartu di waktu yang tepat.";
+                overlay.classList.add("aktif");
+
+                setTimeout(() => {
+                    overlay.classList.remove("aktif");
+                    if (callback) callback();
+                }, 1600);
+                return;
+            }
+
+            if (indexSoal === 20) {
+                txtSub.innerText = "BABAK PENENTUAN";
+                txtTitle.innerText = "LEVEL HARD";
+                txtTitle.style.color = "#B71C1C";
+                txtPesan.innerText = "Tahap terakhir arena. Satu kesalahan bisa membalikkan keadaan.";
+                overlay.classList.add("aktif");
+
+                setTimeout(() => {
+                    overlay.classList.remove("aktif");
+                    if (callback) callback();
+                }, 1600);
+                return;
+            }
+
+            if (callback) callback();
+        }
+
+        function renderSoal() {
+            let p1Hp = hpPlayer[pemenangKoin] !== undefined ? hpPlayer[pemenangKoin] : 100;
+            let p2Hp = hpPlayer[pemainKalah] !== undefined ? hpPlayer[pemainKalah] : 100;
+
+            if (indexSoal >= 30 || indexSoal >= dataSoal.length || p1Hp <= 0 || p2Hp <= 0) {
+                sessionStorage.setItem("hp_p1", p1Hp);
+                sessionStorage.setItem("hp_p2", p2Hp);
+                sessionStorage.setItem("p1_name", pemenangKoin);
+                sessionStorage.setItem("p2_name", pemainKalah);
+
+                window.location.href = "hasil.php";
+                return;
+            }
+
+            lockJawaban = false;
+            kartuDipilihIndex = -1;
+            isTimerFrozen = false;
+            resetStyleTombol();
+
+            const currentSoal = dataSoal[indexSoal];
+            document.getElementById("teks-soal").innerText = currentSoal.pertanyaan;
+
+            const labelIndeks = document.getElementById("label-indeks-soal");
+            if (labelIndeks) {
+                labelIndeks.innerText = `Soal ke-${indexSoal + 1} dari 30 soal`;
+            }
+
+            const labelBadge = document.getElementById("label-level-badge");
+            if (labelBadge) {
+                let lvl = (currentSoal.level || "easy").toLowerCase();
+                labelBadge.innerText = lvl.toUpperCase();
+                labelBadge.className = `badge-level-soal level-${lvl}`;
+            }
+
+            currentSoal.pilihan.forEach(item => {
+                const btnOpsi = document.getElementById(`opsi-${item.opsi}`);
+                if (btnOpsi) btnOpsi.style.display = "flex";
+                document.getElementById(`teks-${item.opsi}`).innerText = item.teks;
+            });
+
+            renderTurnUI();
+            renderKartuSlot();
+            startTimer();
+        }
+
+        function resetStyleTombol() {
+            ['A', 'B', 'C', 'D'].forEach(opsi => {
+                const btn = document.getElementById(`opsi-${opsi}`);
+                if (btn) {
+                    btn.className = "btn-opsi";
+                    let extraBadge = btn.querySelector('.badge-feedback');
+                    if (extraBadge) extraBadge.remove();
+                    let labelEl = btn.querySelector('.label-opsi');
+                    if (labelEl) labelEl.innerText = opsi;
+                }
+            });
+            document.querySelectorAll('.badge-pop-status').forEach(el => el.remove());
+        }
+
+        function renderTurnUI() {
+            const isP1Turn = (giliranSaatIni === pemenangKoin);
+            document.getElementById("box-p1").classList.toggle("turn-active", isP1Turn);
+            document.getElementById("box-p2").classList.toggle("turn-active", !isP1Turn);
+
+            document.getElementById("badge-p1").style.display = isP1Turn ? "inline-block" : "none";
+            document.getElementById("badge-p2").style.display = !isP1Turn ? "inline-block" : "none";
+
+            document.getElementById("keterangan-turn").innerText = `Giliran ${giliranSaatIni} dimulai. Pilih satu jawaban!`;
+
+            let hpP1Val = hpPlayer[pemenangKoin] !== undefined ? hpPlayer[pemenangKoin] : 100;
+            let hpP2Val = hpPlayer[pemainKalah] !== undefined ? hpPlayer[pemainKalah] : 100;
+
+            document.getElementById("hp-p1").style.width = `${Math.min(100, hpP1Val)}%`;
+            document.getElementById("text-hp-p1").innerText = `HP ${hpP1Val}%` + (shieldAktif[pemenangKoin] ? " (Shield)" : "");
+
+            document.getElementById("hp-p2").style.width = `${Math.min(100, hpP2Val)}%`;
+            document.getElementById("text-hp-p2").innerText = `HP ${hpP2Val}%` + (shieldAktif[pemainKalah] ? " (Shield)" : "");
+
+            let sisaPoin = (totalBenar[giliranSaatIni] || 0) % 3;
+            document.getElementById("dot-1").classList.toggle("active", sisaPoin >= 1);
+            document.getElementById("dot-2").classList.toggle("active", sisaPoin >= 2);
+            document.getElementById("dot-3").classList.toggle("active", false);
+        }
+
+        function renderKartuSlot() {
+            let keyDek = `dek_${giliranSaatIni}`;
+            let inventory = JSON.parse(sessionStorage.getItem(keyDek) || "[]");
+
+            for (let i = 0; i < 3; i++) {
+                let slot = document.getElementById(`slot-${i}`);
+                if (!slot) continue;
+
+                slot.style.border = "";
+                slot.style.boxShadow = "";
+
+                if (inventory[i]) {
+                    slot.className = "slot-kartu-item";
+                    let imgPath = inventory[i].icon ? 'CARD/' + inventory[i].icon + '.png' : 'krt-blk-1.png';
+                    slot.innerHTML = `<img src="${imgPath}" alt="${inventory[i].name || 'Kartu'}" style="pointer-events: none;">`;
+
+                    if (i === kartuDipilihIndex) {
+                        slot.style.border = "3.5px solid #FFDA00";
+                        slot.style.boxShadow = "0 0 15px #FFDA00";
+                    }
+
+                    slot.onclick = () => pilihSlotKartu(i);
+                } else {
+                    slot.className = "slot-kartu-item kosong";
+                    slot.innerHTML = "";
+                    slot.onclick = null;
+                }
+            }
+        }
+
+        function pilihSlotKartu(index) {
+            kartuDipilihIndex = index;
+            renderKartuSlot();
+        }
+
+        function gunakanKartu() {
+            let keyDek = `dek_${giliranSaatIni}`;
+            let keyRiwayat = `riwayat_dek_${giliranSaatIni}`;
+
+            let inventory = JSON.parse(sessionStorage.getItem(keyDek) || "[]");
+
+            if (kartuDipilihIndex === -1 || !inventory[kartuDipilihIndex]) {
+                playSFX('salah');
+                tampilkanPopupTengah("Pilih kartu di slot terlebih dahulu!", "attack", 1400);
+                return;
+            }
+
+            let kartu = inventory[kartuDipilihIndex];
+            let effect = (kartu.effect_code || kartu.effect || "").toUpperCase();
+            let musuh = (giliranSaatIni === pemenangKoin) ? pemainKalah : pemenangKoin;
+
+            let riwayat = JSON.parse(sessionStorage.getItem(keyRiwayat) || "[]");
+            let indexRiwayat = riwayat.findIndex(r => r.name === kartu.name && !r.dipakai);
+            if (indexRiwayat !== -1) {
+                riwayat[indexRiwayat].dipakai = true;
+                sessionStorage.setItem(keyRiwayat, JSON.stringify(riwayat));
+            }
+
+            if (effect === "TIME_FREEZE") {
+                isTimerFrozen = true;
+                document.getElementById("timer-box").classList.remove("timer-urgent");
+                playSFX('kartu');
+                tampilkanPopupTengah(`${giliranSaatIni} menggunakan ${kartu.name}! Timer dihentikan.`);
+            } else if (effect === "ELIMINATOR") {
+                let currentSoal = dataSoal[indexSoal];
+                let opsiSalah = ['A', 'B', 'C', 'D'].filter(o => o !== currentSoal.kunci);
+                document.getElementById(`opsi-${opsiSalah[0]}`).style.display = "none";
+                document.getElementById(`opsi-${opsiSalah[1]}`).style.display = "none";
+                playSFX('kartu');
+                tampilkanPopupTengah(`${giliranSaatIni} menggunakan ${kartu.name}! 2 opsi salah dihapus.`);
+            } else if (effect === "SHIELD") {
+                shieldAktif[giliranSaatIni] = true;
+                playSFX('kartu');
+                tampilkanPopupTengah(`${giliranSaatIni} memasang ${kartu.name}! Damage ditahan.`, "heal");
+                renderTurnUI();
+            } else if (effect === "POISON") {
+                let dmg = parseInt(kartu.value) || 20;
+                playSFX('serang');
+                efekGuncangLayar();
+                if (shieldAktif[musuh]) {
+                    shieldAktif[musuh] = false;
+                    tampilkanPopupTengah(`${giliranSaatIni} memakai ${kartu.name}, tetapi Shield ${musuh} menahannya!`, "heal");
+                } else {
+                    hpPlayer[musuh] = Math.max(0, hpPlayer[musuh] - dmg);
+                    tampilkanPopupTengah(`${giliranSaatIni} meracuni ${musuh}! HP ${musuh} -${dmg}%`, "attack");
+                }
+                renderTurnUI();
+            } else if (effect === "HEAL") {
+                let healVal = parseInt(kartu.value) || 20;
+                hpPlayer[giliranSaatIni] = Math.min(100, hpPlayer[giliranSaatIni] + healVal);
+                playSFX('kartu');
+                tampilkanPopupTengah(`${giliranSaatIni} menggunakan ${kartu.name}! HP +${healVal}%`, "heal");
+                renderTurnUI();
+            } else if (effect === "SKIP_TURN") {
+                doubleTurnPlayer = giliranSaatIni;
+                playSFX('kartu');
+                tampilkanPopupTengah(`${giliranSaatIni} menggunakan ${kartu.name}! Giliran lawan dilewati.`);
+            } else if (effect === "DOUBLE_DAMAGE") {
+                judgmentEclipseAktif[giliranSaatIni] = true;
+                playSFX('serang');
+                tampilkanPopupTengah(`${giliranSaatIni} mengaktifkan ${kartu.name}! Serangan ganda aktif!`, "attack");
+            } else if (effect === "OVERHEAL" || effect === "OVER_HEAL") {
+                let limitVal = parseInt(kartu.value) || 120;
+                playSFX('kartu');
+                if (hpPlayer[giliranSaatIni] >= 100) {
+                    hpPlayer[giliranSaatIni] = limitVal;
+                    tampilkanPopupTengah(`${giliranSaatIni} memakai ${kartu.name}! HP melonjak jadi ${limitVal}%!`, "heal");
+                } else {
+                    hpPlayer[giliranSaatIni] = 100;
+                    tampilkanPopupTengah(`${giliranSaatIni} memakai ${kartu.name}! HP pulih penuh 100%!`, "heal");
+                }
+                renderTurnUI();
+            }
+
+            inventory.splice(kartuDipilihIndex, 1);
+            sessionStorage.setItem(keyDek, JSON.stringify(inventory));
+            kartuDipilihIndex = -1;
+            renderKartuSlot();
+        }
+
+        function pilihJawaban(pilihanUser) {
+            if (lockJawaban || isPaused) return;
+            lockJawaban = true;
+            clearInterval(timerInterval);
+            document.getElementById("timer-box").classList.remove("timer-urgent");
+
+            const currentSoal = dataSoal[indexSoal];
+            const isBenar = (pilihanUser === currentSoal.kunci);
+
+            const btnUser = document.getElementById(`opsi-${pilihanUser}`);
+            let pemainAktif = giliranSaatIni;
+            let musuh = (pemainAktif === pemenangKoin) ? pemainKalah : pemenangKoin;
+            let timerBoxEl = document.getElementById("timer-box");
+
+            ['A', 'B', 'C', 'D'].forEach(opsi => {
+                if (opsi !== pilihanUser && opsi !== currentSoal.kunci) {
+                    let b = document.getElementById(`opsi-${opsi}`);
+                    if (b) b.classList.add("opsi-disabled");
+                }
+            });
+
+            if (isBenar) {
+                btnUser.classList.add("opsi-benar");
+                let labelUser = btnUser.querySelector('.label-opsi');
+                if (labelUser) labelUser.innerText = "✓";
+                btnUser.insertAdjacentHTML('beforeend', '<span class="badge-feedback">Benar!</span>');
+
+                if (timerBoxEl) {
+                    timerBoxEl.insertAdjacentHTML('beforeend', '<div class="badge-pop-status">+1 Point!</div>');
+                }
+
+                totalBenar[pemainAktif] = (totalBenar[pemainAktif] || 0) + 1;
+                streakBeruntun[pemainAktif] = (streakBeruntun[pemainAktif] || 0) + 1;
+
+                if (judgmentEclipseAktif[pemainAktif]) {
+                    hpPlayer[musuh] = Math.max(0, hpPlayer[musuh] - 20);
+                    hpPlayer[pemainAktif] = Math.min(120, hpPlayer[pemainAktif] + 10);
+                    judgmentEclipseAktif[pemainAktif] = false;
+                    playSFX('serang');
+                    efekGuncangLayar();
+                    tampilkanPopupTengah(`Judgment Eclipse! ${musuh} -20% HP & ${pemainAktif} +10% HP!`, "attack", 1800);
+                } else {
+                    playSFX('benar');
+                }
+
+                let nextTurn = musuh;
+                if (doubleTurnPlayer === pemainAktif) {
+                    nextTurn = pemainAktif;
+                    doubleTurnPlayer = null;
+                }
+
+                if (indexSoal + 1 < 30) {
+                    if (streakBeruntun[pemainAktif] === 6 || streakBeruntun[pemainAktif] === 12) {
+                        sessionStorage.setItem("penarikKartu", pemainAktif);
+                        giliranSaatIni = nextTurn;
+                        indexSoal++;
+                        simpanStateGame();
+                        setTimeout(() => { playSFX('kartu'); }, 400);
+                        setTimeout(() => {
+                            window.location.href = 'legend_card.php';
+                        }, 2200);
+                        return;
+                    } else if (totalBenar[pemainAktif] % 3 === 0) {
+                        sessionStorage.setItem("penarikKartu", pemainAktif);
+                        giliranSaatIni = nextTurn;
+                        indexSoal++;
+                        simpanStateGame();
+                        setTimeout(() => { playSFX('kartu'); }, 400);
+                        setTimeout(() => {
+                            window.location.href = 'card_common.php';
+                        }, 2200);
+                        return;
+                    }
+                }
+
+                giliranSaatIni = nextTurn;
+
+            } else {
+                playSFX('salah');
+                efekGuncangLayar();
+
+                btnUser.classList.add("opsi-salah");
+                let labelUser = btnUser.querySelector('.label-opsi');
+                if (labelUser) labelUser.innerText = "✕";
+                btnUser.insertAdjacentHTML('beforeend', '<span class="badge-feedback">Salah</span>');
+
+                const btnKunci = document.getElementById(`opsi-${currentSoal.kunci}`);
+                if (btnKunci) {
+                    btnKunci.classList.add("opsi-kunci-jawaban");
+                    btnKunci.insertAdjacentHTML('beforeend', '<span class="badge-feedback">Jawaban benar</span>');
+                }
+
+                if (shieldAktif[pemainAktif]) {
+                    shieldAktif[pemainAktif] = false;
+                    tampilkanPopupTengah(`Shield melindungi ${pemainAktif}! HP tetap aman.`, "heal", 1600);
+                } else {
+                    hpPlayer[pemainAktif] = Math.max(0, hpPlayer[pemainAktif] - 10);
+                    if (timerBoxEl) {
+                        timerBoxEl.insertAdjacentHTML('beforeend', '<div class="badge-pop-status">HP -10%</div>');
+                    }
+                }
+
+                streakBeruntun[pemainAktif] = 0;
+
+                if (doubleTurnPlayer === pemainAktif) {
+                    giliranSaatIni = pemainAktif;
+                    doubleTurnPlayer = null;
+                } else {
+                    giliranSaatIni = musuh;
+                }
+            }
+
+            renderTurnUI();
+
+            setTimeout(() => {
+                indexSoal++;
+                simpanStateGame();
+
+                cekDanTampilkanTransisiLevel(() => {
+                    renderSoal();
+                });
+            }, 2200);
+        }
+
+        function simpanStateGame() {
+            sessionStorage.setItem("giliranAktif", giliranSaatIni);
+            sessionStorage.setItem("hpPlayer", JSON.stringify(hpPlayer));
+            sessionStorage.setItem("totalBenar", JSON.stringify(totalBenar));
+            sessionStorage.setItem("streakBeruntun", JSON.stringify(streakBeruntun));
+            sessionStorage.setItem("indexSoal", indexSoal);
+            sessionStorage.setItem("shieldAktif", JSON.stringify(shieldAktif));
+            sessionStorage.setItem("doubleTurnPlayer", doubleTurnPlayer);
+            sessionStorage.setItem("judgmentEclipseAktif", JSON.stringify(judgmentEclipseAktif));
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerVal = 20;
+            const timerEl = document.getElementById("angka-timer");
+            const timerBoxEl = document.getElementById("timer-box");
+
+            timerEl.innerText = timerVal;
+            timerEl.style.setProperty("color", "#173100", "important");
+            if (timerBoxEl) timerBoxEl.classList.remove("timer-urgent");
+
+            timerInterval = setInterval(() => {
+                if (!isPaused && !isTimerFrozen) {
+                    timerVal--;
+                    timerEl.innerText = timerVal;
+
+                    if (timerVal <= 6 && timerVal > 0) {
+                        timerEl.style.setProperty("color", "#C62828", "important");
+                        if (timerBoxEl) timerBoxEl.classList.add("timer-urgent");
+                        playSFX('clock_tick');
+                    }
+
+                    if (timerVal <= 0) {
+                        clearInterval(timerInterval);
+                        if (timerBoxEl) timerBoxEl.classList.remove("timer-urgent");
+                        playSFX('salah');
+                        efekGuncangLayar();
+
+                        if (shieldAktif[giliranSaatIni]) {
+                            shieldAktif[giliranSaatIni] = false;
+                            tampilkanPopupTengah(`Waktu habis! Shield menahan pengurangan HP ${giliranSaatIni}.`, "heal", 1600);
+                        } else {
+                            hpPlayer[giliranSaatIni] = Math.max(0, hpPlayer[giliranSaatIni] - 10);
+                            tampilkanPopupTengah(`Waktu habis! HP ${giliranSaatIni} -10%`, "attack", 1600);
+                            if (timerBoxEl) {
+                                timerBoxEl.insertAdjacentHTML('beforeend', '<div class="badge-pop-status">HP -10%</div>');
+                            }
+                        }
+
+                        streakBeruntun[giliranSaatIni] = 0;
+
+                        let musuh = (giliranSaatIni === pemenangKoin) ? pemainKalah : pemenangKoin;
+                        if (doubleTurnPlayer === giliranSaatIni) {
+                            doubleTurnPlayer = null;
+                        } else {
+                            giliranSaatIni = musuh;
+                        }
+
+                        indexSoal++;
+                        simpanStateGame();
+
+                        setTimeout(() => {
+                            cekDanTampilkanTransisiLevel(() => {
+                                renderSoal();
+                            });
+                        }, 1500);
+                    }
+                }
+            }, 1000);
+        }
+
+        function pauseGame() {
+            isPaused = true;
+            document.getElementById("overlay-pause").classList.remove("overlay-sembunyi");
+        }
+
+        function resumeGame() {
+            isPaused = false;
+            document.getElementById("overlay-pause").classList.add("overlay-sembunyi");
+        }
+
+        function restartGame() {
+            bersihkanStatistikGame();
+            window.location.reload();
+        }
+
+        function quitGame() {
+            const savedBgmTime = sessionStorage.getItem("luminas_bgm_time");
+            const savedMuted = sessionStorage.getItem("luminas_muted");
+            sessionStorage.clear();
+            if (savedBgmTime) sessionStorage.setItem("luminas_bgm_time", savedBgmTime);
+            if (savedMuted) sessionStorage.setItem("luminas_muted", savedMuted);
+            window.location.href = 'Tes_TA.php';
+        }
+
+        function bersihkanStatistikGame() {
+            sessionStorage.removeItem("hpPlayer");
+            sessionStorage.removeItem("totalBenar");
+            sessionStorage.removeItem("streakBeruntun");
+            sessionStorage.removeItem("indexSoal");
+            sessionStorage.removeItem("soal_babak_ini");
+            sessionStorage.removeItem("giliranAktif");
+            sessionStorage.removeItem("shieldAktif");
+            sessionStorage.removeItem("doubleTurnPlayer");
+            sessionStorage.removeItem("judgmentEclipseAktif");
+            sessionStorage.removeItem("penarikKartu");
+            sessionStorage.removeItem(`dek_${pemenangKoin}`);
+            sessionStorage.removeItem(`dek_${pemainKalah}`);
+            sessionStorage.removeItem(`riwayat_dek_${pemenangKoin}`);
+            sessionStorage.removeItem(`riwayat_dek_${pemainKalah}`);
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            cekDanTampilkanTransisiLevel(() => {
+                renderSoal();
+            });
+        });
+    </script>
+</body>
+
+</html>

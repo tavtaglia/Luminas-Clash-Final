@@ -1,0 +1,106 @@
+/* ==========================================
+   GLOBAL STYLES (DIPAKAI SEMUA HALAMAN)
+   ========================================== */
+
+@font-face {
+    font-family: 'Hafigde';
+    src: url('FONT/Hafigde-vmxXD.otf') format('opentype');
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    position: relative;
+    margin: 0;
+    overflow-x: hidden;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-image: url('no orang.jpeg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(8px);
+    transform: scale(1.05);
+    z-index: -1;
+}
+
+/* BACKGROUND HALAMAN UTAMA */
+.bg-utama {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2)), url('bg aja.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* EFEK DAUN BERGUGURAN */
+.wadah-daun {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1 !important;
+    overflow: hidden;
+}
+
+.daun {
+    position: absolute;
+    top: -50px;
+    background-image: url('daun.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    animation: jatuhGugur linear infinite;
+    opacity: 0.8;
+}
+
+@keyframes jatuhGugur {
+    0% {
+        top: -50px;
+        transform: translateX(0) rotate(0deg);
+        opacity: 0.9;
+    }
+    50% {
+        transform: translateX(100px) rotate(180deg);
+    }
+    100% {
+        top: 105vh;
+        transform: translateX(-50px) rotate(360deg);
+        opacity: 0.2;
+    }
+}
+
+/* BUTTON UTAMA STANDAR */
+button {
+    color: #FAF3D2;
+    background-color: #1B4000;
+    box-shadow: 2px 2px 2px rgba(0,0,0,0.2);
+    border: none;    
+    border-radius: 50px;
+    width: 200px;
+    height: 48px;
+    cursor: pointer;
+    transition-duration: 0.4s;
+    font-family: 'Hafigde', sans-serif;
+    font-size: 16pt;
+    font-weight: bold;
+}
+
+button:hover {
+    color: #1B4000;
+    background-color: #FAF3D2;
+    transform: translateY(2px);
+    font-family: 'Hafigde', sans-serif;
+}

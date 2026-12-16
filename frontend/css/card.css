@@ -1,0 +1,339 @@
+ 
+body.bg-common-card::before,
+body.bg-legend-card::before {
+    display: none !important;
+}
+
+/* BACKGROUND COMMON CARD */
+body.bg-common-card {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Raleway', sans-serif;
+    background: linear-gradient(rgba(23, 49, 0, 0.7), rgba(23, 49, 0, 0.7)), url('no orang.jpeg') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+    box-sizing: border-box;
+}
+
+/* BACKGROUND LEGEND CARD */
+body.bg-legend-card {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Raleway', sans-serif;
+    background: linear-gradient(rgba(18, 38, 0, 0.75), rgba(18, 38, 0, 0.75)), url('no orang.jpeg') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+    box-sizing: border-box;
+}
+
+.common-card-wrapper {
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 30px 20px;
+    box-sizing: border-box;
+    z-index: 10;
+    position: relative;
+}
+
+/* HEADER ROW: JUDUL DI TENGAH & SKIP BUTTON DI POJOK KANAN ATAS */
+.header-draw-row {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+/* JUDUL UTAMA & SUBTITLE */
+.title-draw {
+    font-family: 'Hafigde', sans-serif;
+    font-size: 42pt;
+    color: #FAF3D2;
+    margin: 0;
+    letter-spacing: 1px;
+    text-shadow: 0px 0px 15px rgba(0, 0, 0, 0.8);
+}
+
+.subtitle-draw {
+    font-family: 'Raleway', sans-serif;
+    font-size: 13pt;
+    font-weight: 700;
+    color: #FAF3D2;
+    margin-top: 8px;
+    margin-bottom: 35px;
+    text-shadow: 0px 0px 8px rgba(0, 0, 0, 0.8);
+}
+
+/* TOMBOL SKIP (PANAH KANAN) POJOK KANAN ATAS SEJAJAR JUDUL */
+.btn-skip-draw {
+    position: absolute;
+    right: 0px;
+    top: 0px;
+    width: 52px;
+    height: 52px;
+    background-color: #FAF3D2 !important;
+    color: #1B4000 !important;
+    border: 3px solid #1B4000 !important;
+    border-radius: 50%;
+    font-size: 22pt;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.2s ease;
+    padding: 0;
+    line-height: 1;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.btn-skip-draw:hover {
+    background-color: #FFDA00 !important;
+    transform: scale(1.1);
+    box-shadow: 0 0 15px rgba(255, 218, 0, 0.6);
+}
+
+/* CONTAINER 3 KARTU UTAMA */
+.cards-selection-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 35px;
+    margin-bottom: 35px;
+}
+
+/* ALAS KOTAK KARTU (#FAF3D2, STROKE #1B4000 4PX, RADIUS 24PX) */
+.card-option-item {
+    width: 210px;
+    height: 310px;
+    background-color: #FAF3D2;
+    border: 4px solid #1B4000;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.card-option-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 20px;
+    z-index: 2;
+}
+
+.card-option-item img[src=""],
+.card-option-item img:not([src]) {
+    display: none;
+}
+
+.card-option-item:hover {
+    border-color: #FFDA00;
+    box-shadow: 0 0 20px rgba(255, 218, 0, 0.6);
+    transform: translateY(-8px);
+}
+
+.card-option-item.selected {
+    border: 5px solid #FFDA00 !important;
+    box-shadow: 0 0 25px #FFDA00, 0 0 45px rgba(255, 218, 0, 0.85);
+    transform: scale(1.05);
+}
+
+/* TOMBOL AMBIL KARTU UTAMA (PAS DI TENGAH) */
+.btn-ambil-kartu {
+    background-color: #FFDA00 !important;
+    color: #1B4000 !important;
+    border: 3px solid #1B4000 !important;
+    border-radius: 50px;
+    padding: 12px 45px;
+    height: 56px;
+    font-family: 'Hafigde', sans-serif;
+    font-size: 18pt;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    white-space: nowrap;
+    line-height: 1;
+}
+
+.btn-ambil-kartu:hover:not(.disabled) {
+    background-color: #FAF3D2 !important;
+    transform: translateY(-2px);
+}
+
+.btn-ambil-kartu.disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.footer-draw-hint {
+    font-family: 'Raleway', sans-serif;
+    font-size: 11pt;
+    font-weight: 600;
+    color: #FAF3D2;
+    margin-top: 22px;
+    text-shadow: 0px 0px 8px rgba(0, 0, 0, 0.8);
+}
+
+/* STYLE KHUSUS LEGENDARY CARD */
+.title-legendary {
+    color: #FAF3D2 !important;
+    text-shadow: 0px 0px 20px #FFDA00, 0px 0px 35px rgba(255, 218, 0, 0.85), 0px 0px 10px rgba(0, 0, 0, 0.9);
+    letter-spacing: 2px;
+}
+
+.card-legendary-item:hover {
+    border-color: #FFDA00;
+    box-shadow: 0 0 25px rgba(255, 218, 0, 0.8);
+}
+
+.card-legendary-item.selected {
+    border: 5px solid #FFDA00 !important;
+    box-shadow: 0 0 30px #FFDA00, 0 0 55px rgba(255, 218, 0, 0.95) !important;
+}
+
+/* ==========================================
+   MODAL INVENTORY PENUH (LOGIKA SIMPLE TUKAR)
+   ========================================== */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+.modal-content {
+    position: relative !important;
+    background: #173100;
+    border: 4px solid #FFDA00;
+    border-radius: 24px;
+    padding: 35px 30px 30px 30px;
+    width: 90%;
+    max-width: 620px;
+    text-align: center;
+    box-shadow: 0 0 35px rgba(255, 218, 0, 0.5);
+    box-sizing: border-box;
+}
+
+/* TOMBOL SILANG (CLOSE) POJOK KANAN ATAS MODAL */
+.btn-close-modal {
+    position: absolute !important;
+    top: 15px !important;
+    right: 18px !important;
+    width: 36px;
+    height: 36px;
+    background: #0D1C00;
+    border: 2px solid #FFDA00;
+    border-radius: 50%;
+    color: #FFDA00;
+    font-family: Arial, sans-serif;
+    font-size: 16pt;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    line-height: 1;
+    padding: 0;
+    transition: all 0.2s ease;
+    z-index: 20;
+}
+
+.btn-close-modal:hover {
+    background: #FFDA00;
+    color: #173100;
+    transform: scale(1.1);
+}
+
+.modal-title {
+    font-family: 'Hafigde', sans-serif;
+    color: #FFDA00;
+    font-size: 28pt;
+    margin: 0;
+    letter-spacing: 1px;
+}
+
+.modal-subtitle {
+    font-family: 'Raleway', sans-serif;
+    color: #FAF3D2;
+    font-size: 10.5pt;
+    margin-top: 8px;
+    margin-bottom: 25px;
+}
+
+/* CONTAINER 3 KARTU LAMA UNTUK DITUKAR */
+.existing-cards-grid {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-bottom: 10px;
+}
+
+.swap-card-box {
+    width: 125px;
+    height: 175px;
+    background: #FAF3D2;
+    border: 3px solid #1B4000;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.swap-card-box:hover {
+    border-color: #FFDA00;
+    transform: translateY(-4px);
+    box-shadow: 0 0 15px #FFDA00;
+}
+
+.swap-card-box img {
+    width: 90%;
+    height: 80%;
+    object-fit: contain;
+}
+
+.swap-card-box img[src=""],
+.swap-card-box img:not([src]) {
+    display: none;
+}
+
+.swap-label {
+    font-family: 'Raleway', sans-serif;
+    font-size: 9.5pt;
+    font-weight: 800;
+    color: #1B4000;
+    margin-bottom: 4px;
+}

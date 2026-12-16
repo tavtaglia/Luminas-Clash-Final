@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Pertandingan - Luminas Clash</title>
+    <!-- CSS GLOBAL DAN HASIL -->
+    <link rel="stylesheet" href="global.css">
+    <link rel="stylesheet" href="hasil.css">
+</head>
+<body class="bg-hasil-page">
+
+    <div class="hasil-container">
+        
+        <!-- HEADER UTAMA (MAHKOTA & DEKLARASI PEMENANG) -->
+        <div class="winner-header">
+            <!-- Ikon Mahkota Emas -->
+            <div class="crown-icon">
+                <svg width="42" height="34" viewBox="0 0 24 20" fill="#FFDA00" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 16L3 5L8.5 10L12 4L15.5 10L21 5L19 16H5Z" stroke="#1B4000" stroke-width="2" stroke-linejoin="round"/>
+                </svg>
+            </div>
+
+            <!-- BACKEND NOTE: Ganti "Challenger 1" dengan variabel $winner_name -->
+            <h1 class="winner-title">Challenger 1 menang!</h1>
+
+            <!-- BACKEND NOTE: Ganti total soal & durasi match dinamis -->
+            <p class="match-stats-info">14 soal - 6 menit 42 detik</p>
+        </div>
+
+        <!-- CONTAINER KARTU DUA PLAYER (KIRI: MENANG, KANAN: KALAH) -->
+        <div class="players-result-grid">
+
+            <!-- ================= PLAYER 1 (WINNER) ================= -->
+            <div class="player-card winner-card">
+                <!-- Foto Profil Player 1 -->
+                <div class="avatar-wrapper winner-avatar">
+                    <!-- BACKEND NOTE: Ganti src gambar dengan foto profil player 1 -->
+                    <img src="avatar1.png" alt="Winner Avatar" onerror="this.src='https://via.placeholder.com/80/FAF3D2/1B4000?text=P1'">
+                </div>
+
+                <!-- BACKEND NOTE: Nama Player 1 -->
+                <h2 class="player-name">Challenger 1</h2>
+
+                <!-- Badge Status -->
+                <span class="badge-status badge-winner">Menang</span>
+
+                <!-- Score Benar & Salah -->
+                <div class="score-board">
+                    <div class="score-item">
+                        <!-- BACKEND NOTE: Jumlah Jawaban Benar P1 -->
+                        <span class="score-number">6</span>
+                        <span class="score-label">BENAR</span>
+                    </div>
+                    <div class="score-item">
+                        <!-- BACKEND NOTE: Jumlah Jawaban Salah P1 -->
+                        <span class="score-number">1</span>
+                        <span class="score-label">SALAH</span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar Sisa HP -->
+                <div class="hp-section">
+                    <div class="hp-header">
+                        <span class="hp-title">Sisa HP</span>
+                        <!-- BACKEND NOTE: Persentase sisa HP P1 -->
+                        <span class="hp-percent">40%</span>
+                    </div>
+                    <div class="hp-bar-bg">
+                        <!-- BACKEND NOTE: Set style width inline sesuai persentase sisa HP P1 (misal: style="width: 40%;") -->
+                        <div class="hp-bar-fill" style="width: 40%;"></div>
+                    </div>
+                </div>
+
+                <!-- Daftar Kartu Yang Dimiliki P1 -->
+                <div class="cards-inventory-used">
+                    <!-- BACKEND NOTE: Loop / Render kartu yang dimiliki Player 1 -->
+                    <span class="card-pill">Kartu</span>
+                    <span class="card-pill">Kartu</span>
+                </div>
+            </div>
+
+
+            <!-- ================= PLAYER 2 (LOSER) ================= -->
+            <div class="player-card loser-card">
+                <!-- Foto Profil Player 2 -->
+                <div class="avatar-wrapper loser-avatar">
+                    <!-- BACKEND NOTE: Ganti src gambar dengan foto profil player 2 -->
+                    <img src="avatar2.png" alt="Loser Avatar" onerror="this.src='https://via.placeholder.com/80/FAF3D2/1B4000?text=P2'">
+                </div>
+
+                <!-- BACKEND NOTE: Nama Player 2 -->
+                <h2 class="player-name">Challenger 2</h2>
+
+                <!-- Badge Status -->
+                <span class="badge-status badge-loser">Kalah</span>
+
+                <!-- Score Benar & Salah -->
+                <div class="score-board">
+                    <div class="score-item">
+                        <!-- BACKEND NOTE: Jumlah Jawaban Benar P2 -->
+                        <span class="score-number">3</span>
+                        <span class="score-label">BENAR</span>
+                    </div>
+                    <div class="score-item">
+                        <!-- BACKEND NOTE: Jumlah Jawaban Salah P2 -->
+                        <span class="score-number">4</span>
+                        <span class="score-label">SALAH</span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar Sisa HP -->
+                <div class="hp-section">
+                    <div class="hp-header">
+                        <span class="hp-title">Sisa HP</span>
+                        <!-- BACKEND NOTE: Persentase sisa HP P2 -->
+                        <span class="hp-percent">0%</span>
+                    </div>
+                    <div class="hp-bar-bg">
+                        <!-- BACKEND NOTE: Set style width inline persentase HP P2 (misal: style="width: 0%;") -->
+                        <div class="hp-bar-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Daftar Kartu Yang Dimiliki P2 -->
+                <div class="cards-inventory-used">
+                    <!-- BACKEND NOTE: Loop / Render kartu yang dimiliki Player 2 -->
+                    <span class="card-pill">Kartu</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- NAVIGASI TOMBOL BAWAH -->
+        <div class="hasil-actions-row">
+            <!-- BACKEND NOTE: Arahkan href ke sistem restart/rematch -->
+            <a href="kuis.php" class="btn-hasil btn-main-lagi">Main lagi</a>
+            
+            <!-- BACKEND NOTE: Arahkan href ke dashboard/menu utama -->
+            <a href="Tes_TA.php" class="btn-hasil btn-menu-utama">Menu utama</a>
+        </div>
+
+    </div>
+
+</body>
+</html>

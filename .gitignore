@@ -1,0 +1,17 @@
+node_modules
+.env
+*.log
+.vercel
+
+# Backend
+backend/node_modules
+backend/.env
+backend/.vercel
+
+# IDE
+.vscode
+.idea
+
+# OS
+.DS_Store
+Thumbs.db

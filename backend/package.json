@@ -1,0 +1,27 @@
+{
+  "name": "luminas-clash-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Backend API for Luminas Clash - MongoDB Atlas Serverless Functions",
+  "main": "api/game-data.js",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel",
+    "test:connection": "node test-connection.js",
+    "import:data": "node import-data.js",
+    "test:api": "node test-api-local.js"
+  },
+  "keywords": [
+    "quiz",
+    "game",
+    "mongodb",
+    "serverless",
+    "atlas"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "mongodb": "^7.10.0"
+  }
+}

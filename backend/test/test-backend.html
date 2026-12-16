@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Tes Backend Luminas Clash</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:860px;margin:30px auto;padding:0 16px;background:#FAF3D2;color:#173100}
+h1{color:#1B4000}table{width:100%;border-collapse:collapse;background:#fff}
+td,th{border:2px solid #1B4000;padding:8px;text-align:left;vertical-align:top}
+.ok{background:#7E8407;color:#fff;font-weight:700;text-align:center}
+.no{background:#000;color:#FFDA00;font-weight:700;text-align:center}
+#sum{font-size:20px;font-weight:700;margin:14px 0}
+</style></head><body>
+<h1>Tes Backend Luminas Clash</h1>
+<p>Buka lewat <b>http://localhost/luminas-clash/test/test-backend.html</b>. Semua baris harus PASS.</p>
+<div id="sum">Menjalankan tes...</div>
+<table><thead><tr><th>Tes</th><th style="width:80px">Hasil</th><th>Detail</th></tr></thead><tbody id="rows"></tbody></table>
+<script type="module">
+import { getQuestions, getCards } from '../js/api.js';
+import { shuffle, prepareQuestion, eliminateTwo, drawOffer, takeCard, MAX_HAND } from '../js/logic.js';
+// api.js memakai alamat relatif 'api/...', jadi arahkan fetch dari folder test ke folder utama.
+const _f = window.fetch; window.fetch = (u, o) => _f(typeof u === 'string' && u.startsWith('api/') ? '../' + u : u, o);
+const rows=document.getElementById('rows');let pass=0,fail=0;
+function t(name,ok,detail=''){ok?pass++:fail++;rows.insertAdjacentHTML('beforeend',`<tr><td>${name}</td><td class="${ok?'ok':'no'}">${ok?'PASS':'FAIL'}</td><td>${detail}</td></tr>`)}
+async function run(name,fn){try{const r=await fn();t(name,r[0],r[1]||'')}catch(e){t(name,false,String(e.message||e))}}
+let cards=[],qs=[];
+await run('API kartu: 8 kartu (5 common, 3 legendary)',async()=>{cards=await getCards();const c=cards.filter(x=>x.rarity==='common').length,l=cards.filter(x=>x.rarity==='legendary').length;return[cards.length===8&&c===5&&l===3,`total ${cards.length}, common ${c}, legendary ${l}`]});
+await run('API kartu: kode efek lengkap',async()=>{const need=['TIME_FREEZE','ELIMINATOR','SHIELD','POISON','HEAL','SKIP_TURN','DOUBLE_DAMAGE','OVERHEAL'];const miss=need.filter(n=>!cards.some(c=>c.effect_code===n));return[miss.length===0,miss.length?'hilang: '+miss.join(', '):'semua ada']});
+await run('API soal: limit=10 mengembalikan 10 soal',async()=>{qs=await getQuestions(10);return[qs.length===10,'jumlah '+qs.length]});
+await run('API soal: kolom lengkap dan jawaban benar A-D',async()=>{const bad=qs.filter(q=>!q.question_text||!q.option_a||!q.option_b||!q.option_c||!q.option_d||!'ABCD'.includes(q.correct_option));return[bad.length===0,bad.length+' soal bermasalah']});
+await run('API soal: urutan acak antar panggilan',async()=>{const a=(await getQuestions(10)).map(q=>q.id).join(),b=(await getQuestions(10)).map(q=>q.id).join();return[a!==b,'urutan berbeda antar panggilan']});
+await run('API soal: limit dibatasi maksimal 50',async()=>{const r=await getQuestions(999);return[r.length<=50,'jumlah '+r.length]});
+await run('API soal: filter level SD',async()=>{const r=await getQuestions(5,'SD');return[r.length>0,'jumlah '+r.length]});
+await run('API soal: tidak ada soal kembar dalam satu panggilan',async()=>{const r=await getQuestions(30);const ids=new Set(r.map(q=>q.id));return[ids.size===r.length,r.length+' soal, '+ids.size+' unik']});
+await run('Logika: shuffle menjaga semua elemen',()=>{const a=[1,2,3,4,5,6],s=shuffle(a);return[s.length===6&&a.every(x=>s.includes(x)),s.join(',')]});
+await run('Logika: prepareQuestion, jawaban benar ada di pilihan',()=>{let ok=true;for(const q of qs){const p=prepareQuestion(q);const orig=[q.option_a,q.option_b,q.option_c,q.option_d]['ABCD'.indexOf(q.correct_option)];if(p.options.length!==4||!p.options.includes(p.correct)||p.correct!==orig)ok=false}return[ok,qs.length+' soal dicek']});
+await run('Logika: Eliminator menghapus 2 opsi salah',()=>{const p=prepareQuestion(qs[0]);const e=eliminateTwo(p);return[e.length===2&&!e.includes(p.correct)&&e[0]!==e[1],e.join(' | ')]});
+await run('Logika: tawaran common 3 kartu unik bertipe common',()=>{let ok=true;for(let i=0;i<200;i++){const o=drawOffer(cards,'common');if(o.length!==3||new Set(o.map(c=>c.id)).size!==3||o.some(c=>c.rarity!=='common'))ok=false}return[ok,'200 percobaan']});
+await run('Logika: tawaran common tidak sama dengan tawaran terakhir',()=>{let ok=true,last=drawOffer(cards,'common');for(let i=0;i<500;i++){const n=drawOffer(cards,'common',last);if(n.length===last.length&&n.every(x=>last.some(y=>y.id===x.id)))ok=false;last=n}return[ok,'500 percobaan berturut-turut']});
+await run('Logika: tawaran legendary 3 kartu, tidak macet',()=>{const o=drawOffer(cards,'legendary',drawOffer(cards,'legendary'));return[o.length===3&&o.every(c=>c.rarity==='legendary'),o.map(c=>c.name).join(', ')]});
+await run('Logika: tangan max 5, kembar boleh, ganti atau lewati',()=>{const p={hand:[]},sh=cards.find(c=>c.effect_code==='SHIELD');let ok=true;for(let i=0;i<5;i++)ok=ok&&takeCard(p,sh);const full=p.hand.length===MAX_HAND;const skip=takeCard(p,cards[0])===false&&p.hand.length===5;const rep=takeCard(p,cards[0],2)===true&&p.hand[2].id===cards[0].id;return[ok&&full&&skip&&rep,'2 Shield+ boleh; penuh: lewati/ganti bekerja']});
+document.getElementById('sum').textContent=`${pass} PASS, ${fail} FAIL`+(fail?' - perbaiki baris FAIL dulu':' - backend siap dipakai frontend');
+</script></body></html>

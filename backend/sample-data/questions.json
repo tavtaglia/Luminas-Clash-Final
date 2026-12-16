@@ -1,0 +1,272 @@
+[
+  {
+    "question_text": "Apa ibukota Indonesia?",
+    "option_a": "Jakarta",
+    "option_b": "Bandung",
+    "option_c": "Surabaya",
+    "option_d": "Medan",
+    "correct_option": "A",
+    "difficulty": "easy"
+  },
+  {
+    "question_text": "Berapa hasil dari 5 + 3?",
+    "option_a": "6",
+    "option_b": "7",
+    "option_c": "8",
+    "option_d": "9",
+    "correct_option": "C",
+    "difficulty": "easy"
+  },
+  {
+    "question_text": "Planet terbesar di tata surya adalah?",
+    "option_a": "Mars",
+    "option_b": "Jupiter",
+    "option_c": "Saturnus",
+    "option_d": "Uranus",
+    "correct_option": "B",
+    "difficulty": "easy"
+  },
+  {
+    "question_text": "Siapa presiden pertama Indonesia?",
+    "option_a": "Soeharto",
+    "option_b": "BJ Habibie",
+    "option_c": "Soekarno",
+    "option_d": "Megawati",
+    "correct_option": "C",
+    "difficulty": "easy"
+  },
+  {
+    "question_text": "Berapa jumlah provinsi di Indonesia saat ini?",
+    "option_a": "33",
+    "option_b": "34",
+    "option_c": "35",
+    "option_d": "38",
+    "correct_option": "D",
+    "difficulty": "easy"
+  },
+  {
+    "question_text": "Hewan apa yang bisa terbang dan bertelur?",
+    "option_a": "Kucing",
+    "option_b": "Burung",
+    "option_c": "Ikan",
+    "option_d": "Anjing",
+    "correct_option": "B",
+    "difficulty": "easy"
+  },
+  {
+    "question_text": "Warna daun pada umumnya adalah?",
+    "option_a": "Merah",
+    "option_b": "Kuning",
+    "option_c": "Hijau",
+    "option_d": "Biru",
+    "correct_option": "C",
+    "difficulty": "easy"
+  },
+  {
+    "question_text": "Berapa hari dalam seminggu?",
+    "option_a": "5",
+    "option_b": "6",
+    "option_c": "7",
+    "option_d": "8",
+    "correct_option": "C",
+    "difficulty": "easy"
+  },
+  {
+    "question_text": "Alat untuk mengukur suhu adalah?",
+    "option_a": "Termometer",
+    "option_b": "Barometer",
+    "option_c": "Higrometer",
+    "option_d": "Speedometer",
+    "correct_option": "A",
+    "difficulty": "easy"
+  },
+  {
+    "question_text": "Ibu kota negara Jepang adalah?",
+    "option_a": "Seoul",
+    "option_b": "Beijing",
+    "option_c": "Tokyo",
+    "option_d": "Bangkok",
+    "correct_option": "C",
+    "difficulty": "easy"
+  },
+  {
+    "question_text": "Siapa penemu lampu pijar?",
+    "option_a": "Albert Einstein",
+    "option_b": "Thomas Edison",
+    "option_c": "Nikola Tesla",
+    "option_d": "Isaac Newton",
+    "correct_option": "B",
+    "difficulty": "medium"
+  },
+  {
+    "question_text": "Proklamasi kemerdekaan Indonesia dibacakan pada tanggal?",
+    "option_a": "17 Agustus 1945",
+    "option_b": "17 Agustus 1944",
+    "option_c": "18 Agustus 1945",
+    "option_d": "16 Agustus 1945",
+    "correct_option": "A",
+    "difficulty": "medium"
+  },
+  {
+    "question_text": "Rumus kimia air adalah?",
+    "option_a": "CO2",
+    "option_b": "H2O",
+    "option_c": "O2",
+    "option_d": "NaCl",
+    "correct_option": "B",
+    "difficulty": "medium"
+  },
+  {
+    "question_text": "Proses fotosintesis terjadi pada bagian tumbuhan yang bernama?",
+    "option_a": "Akar",
+    "option_b": "Batang",
+    "option_c": "Daun",
+    "option_d": "Bunga",
+    "correct_option": "C",
+    "difficulty": "medium"
+  },
+  {
+    "question_text": "Benua terbesar di dunia adalah?",
+    "option_a": "Afrika",
+    "option_b": "Asia",
+    "option_c": "Amerika",
+    "option_d": "Eropa",
+    "correct_option": "B",
+    "difficulty": "medium"
+  },
+  {
+    "question_text": "Satuan mata uang Jepang adalah?",
+    "option_a": "Won",
+    "option_b": "Yuan",
+    "option_c": "Yen",
+    "option_d": "Ringgit",
+    "correct_option": "C",
+    "difficulty": "medium"
+  },
+  {
+    "question_text": "Hukum gravitasi ditemukan oleh?",
+    "option_a": "Isaac Newton",
+    "option_b": "Albert Einstein",
+    "option_c": "Galileo Galilei",
+    "option_d": "Stephen Hawking",
+    "correct_option": "A",
+    "difficulty": "medium"
+  },
+  {
+    "question_text": "Olahraga bola basket diciptakan oleh?",
+    "option_a": "James Naismith",
+    "option_b": "Michael Jordan",
+    "option_c": "William Morgan",
+    "option_d": "John Smith",
+    "correct_option": "A",
+    "difficulty": "medium"
+  },
+  {
+    "question_text": "Organ tubuh manusia yang berfungsi memompa darah adalah?",
+    "option_a": "Paru-paru",
+    "option_b": "Jantung",
+    "option_c": "Hati",
+    "option_d": "Ginjal",
+    "correct_option": "B",
+    "difficulty": "medium"
+  },
+  {
+    "question_text": "Bahasa pemrograman Python dikembangkan oleh?",
+    "option_a": "Guido van Rossum",
+    "option_b": "James Gosling",
+    "option_c": "Bjarne Stroustrup",
+    "option_d": "Dennis Ritchie",
+    "correct_option": "A",
+    "difficulty": "medium"
+  },
+  {
+    "question_text": "Berapa hasil dari integral x^2 dx?",
+    "option_a": "x^3/3 + C",
+    "option_b": "2x + C",
+    "option_c": "x^2/2 + C",
+    "option_d": "x^3 + C",
+    "correct_option": "A",
+    "difficulty": "hard"
+  },
+  {
+    "question_text": "Teori relativitas dikembangkan oleh?",
+    "option_a": "Isaac Newton",
+    "option_b": "Albert Einstein",
+    "option_c": "Niels Bohr",
+    "option_d": "Max Planck",
+    "correct_option": "B",
+    "difficulty": "hard"
+  },
+  {
+    "question_text": "Kompleksitas waktu algoritma Binary Search adalah?",
+    "option_a": "O(n)",
+    "option_b": "O(log n)",
+    "option_c": "O(n^2)",
+    "option_d": "O(1)",
+    "correct_option": "B",
+    "difficulty": "hard"
+  },
+  {
+    "question_text": "Nilai dari e (bilangan Euler) adalah mendekati?",
+    "option_a": "2.718",
+    "option_b": "3.142",
+    "option_c": "1.618",
+    "option_d": "1.414",
+    "correct_option": "A",
+    "difficulty": "hard"
+  },
+  {
+    "question_text": "Berapa jumlah elektron dalam atom karbon?",
+    "option_a": "4",
+    "option_b": "6",
+    "option_c": "8",
+    "option_d": "12",
+    "correct_option": "B",
+    "difficulty": "hard"
+  },
+  {
+    "question_text": "Protocol layer pada model OSI yang bertanggung jawab untuk routing adalah?",
+    "option_a": "Data Link Layer",
+    "option_b": "Network Layer",
+    "option_c": "Transport Layer",
+    "option_d": "Session Layer",
+    "correct_option": "B",
+    "difficulty": "hard"
+  },
+  {
+    "question_text": "Siapa penulis novel 'To Kill a Mockingbird'?",
+    "option_a": "Harper Lee",
+    "option_b": "Mark Twain",
+    "option_c": "Ernest Hemingway",
+    "option_d": "F. Scott Fitzgerald",
+    "correct_option": "A",
+    "difficulty": "hard"
+  },
+  {
+    "question_text": "Berapa kecepatan cahaya dalam vakum?",
+    "option_a": "300,000 km/s",
+    "option_b": "150,000 km/s",
+    "option_c": "450,000 km/s",
+    "option_d": "600,000 km/s",
+    "correct_option": "A",
+    "difficulty": "hard"
+  },
+  {
+    "question_text": "Siapa yang menemukan struktur DNA double helix?",
+    "option_a": "Gregor Mendel",
+    "option_b": "Charles Darwin",
+    "option_c": "Watson & Crick",
+    "option_d": "Louis Pasteur",
+    "correct_option": "C",
+    "difficulty": "hard"
+  },
+  {
+    "question_text": "Bahasa pemrograman apa yang digunakan untuk Android development secara resmi?",
+    "option_a": "Swift",
+    "option_b": "Kotlin",
+    "option_c": "Python",
+    "option_d": "Ruby",
+    "correct_option": "B",
+    "difficulty": "hard"
+  }
+]
