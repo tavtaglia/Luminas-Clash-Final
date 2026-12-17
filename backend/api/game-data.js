@@ -2,7 +2,6 @@ import { randomInt } from 'node:crypto';
 import { MongoClient } from 'mongodb';
 import dotenv from 'dotenv';
 
-// Load .env for local development (Vercel dashboard injects env vars in production)
 dotenv.config();
 
 let cachedClient = null;

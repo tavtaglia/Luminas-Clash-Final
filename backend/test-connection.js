@@ -8,7 +8,7 @@ const uri = process.env.MONGODB_URI;
 
 async function testConnection() {
   console.log('🔍 Testing MongoDB Atlas connection...\n');
-  
+
   try {
     // Connect to MongoDB
     const client = new MongoClient(uri);
@@ -36,7 +36,7 @@ async function testConnection() {
     const easyCount = await questionsCol.countDocuments({ difficulty: 'easy' });
     const mediumCount = await questionsCol.countDocuments({ difficulty: 'medium' });
     const hardCount = await questionsCol.countDocuments({ difficulty: 'hard' });
-    
+
     console.log(`   - Easy: ${easyCount}`);
     console.log(`   - Medium: ${mediumCount}`);
     console.log(`   - Hard: ${hardCount}`);
@@ -45,12 +45,12 @@ async function testConnection() {
     // Count documents in cards collection
     const cardsCol = db.collection('cards');
     const cardsCount = await cardsCol.countDocuments();
-    console.log(`🃏 Cards: ${cardsCount} documents`);
+    console.log(`Cards: ${cardsCount} documents`);
 
     // Count by rarity
     const commonCount = await cardsCol.countDocuments({ rarity: 'common' });
     const legendaryCount = await cardsCol.countDocuments({ rarity: 'legendary' });
-    
+
     console.log(`   - Common: ${commonCount}`);
     console.log(`   - Legendary: ${legendaryCount}`);
     console.log('');
@@ -58,7 +58,7 @@ async function testConnection() {
     // Sample question
     const sampleQuestion = await questionsCol.findOne();
     if (sampleQuestion) {
-      console.log('📖 Sample Question:');
+      console.log('Sample Question:');
       console.log(`   ${sampleQuestion.question_text}`);
       console.log(`   Difficulty: ${sampleQuestion.difficulty}`);
       console.log('');
@@ -67,7 +67,7 @@ async function testConnection() {
     // Sample card
     const sampleCard = await cardsCol.findOne();
     if (sampleCard) {
-      console.log('🎴 Sample Card:');
+      console.log('Sample Card:');
       console.log(`   ${sampleCard.name} (${sampleCard.rarity})`);
       console.log(`   ${sampleCard.description}`);
       console.log('');
@@ -75,10 +75,10 @@ async function testConnection() {
 
     // Close connection
     await client.close();
-    console.log('✅ Connection test completed successfully!');
-    
+    console.log('Connection test completed successfully!');
+
   } catch (error) {
-    console.error('❌ Connection test failed!');
+    console.error('Connection test failed!');
     console.error('Error:', error.message);
     process.exit(1);
   }

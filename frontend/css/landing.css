@@ -1,4 +1,3 @@
-
 header {
     display: flex;
     justify-content: space-between;
@@ -10,7 +9,7 @@ header {
     height: 40px;
     margin: 20px auto;
     font-family: 'Hafigde', sans-serif;
-    font-weight: 400; 
+    font-weight: 400;
     border: 2px solid #1B4000;
     color: #1B4000;
     position: relative;
@@ -55,7 +54,7 @@ nav a {
 
 .center h1 {
     font-family: 'Hafigde', sans-serif;
-    font-weight: 400; 
+    font-weight: 400;
     color: #1B4000;
     font-size: 56pt;
     margin-top: 0;
@@ -86,14 +85,13 @@ nav a {
     left: 0;
     width: 100%;
     height: auto;
-    object-fit: contain; 
+    object-fit: contain;
     object-position: bottom center;
     transform: translateY(100%);
     z-index: 2;
     pointer-events: none;
 }
 
-/* SEKSI HALAMAN DUA (BG2 & ABOUT US) */
 .section-sambungan {
     position: relative;
     width: 100%;
@@ -153,7 +151,8 @@ nav a {
     transform: rotateY(180deg);
 }
 
-.kartu-depan, .kartu-belakang {
+.kartu-depan,
+.kartu-belakang {
     position: absolute;
     width: 100%;
     height: 100%;
@@ -162,7 +161,8 @@ nav a {
     overflow: hidden;
 }
 
-.kartu-depan img, .kartu-belakang img {
+.kartu-depan img,
+.kartu-belakang img {
     width: 100%;
     height: 100%;
     object-fit: contain;
@@ -172,9 +172,6 @@ nav a {
     transform: rotateY(180deg);
 }
 
-/* ==========================================
-   OVERLAY TRANSISI TOMBOL PLAY NOW
-   ========================================== */
 #page-transition-overlay {
     position: fixed;
     top: 0;
@@ -186,13 +183,11 @@ nav a {
     display: flex;
     justify-content: center;
     align-items: center;
-    /* Mulai dari bawah luar layar */
     transform: translateY(100%);
     transition: transform 0.6s cubic-bezier(0.77, 0, 0.175, 1);
     pointer-events: none;
 }
 
-/* Saat aktif, tirai naik menutupi layar */
 #page-transition-overlay.active {
     transform: translateY(0%);
     pointer-events: all;
@@ -241,6 +236,11 @@ nav a {
 }
 
 @keyframes loaderSlide {
-    0% { left: -100%; }
-    100% { left: 100%; }
+    0% {
+        left: -100%;
+    }
+
+    100% {
+        left: 100%;
+    }
 }

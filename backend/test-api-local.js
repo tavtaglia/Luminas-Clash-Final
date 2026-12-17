@@ -17,20 +17,20 @@ const mockRes = {
     return this;
   },
   json(data) {
-    console.log('📡 API Response:\n');
+    console.log('API Response:\n');
     console.log('Status:', this.statusCode);
     console.log('Data:', JSON.stringify(data, null, 2));
-    
+
     if (data.status === 'success') {
-      console.log('\n✅ API Test Successful!');
-      console.log(`📝 Questions: ${data.questions.length}`);
-      console.log(`🃏 Cards: ${data.cards.length}`);
+      console.log('\nAPI Test Successful!');
+      console.log(`Questions: ${data.questions.length}`);
+      console.log(`Cards: ${data.cards.length}`);
     } else {
-      console.log('\n❌ API Test Failed!');
+      console.log('\nAPI Test Failed!');
       console.log('Error:', data.message);
     }
   }
 };
 
-console.log('🧪 Testing API endpoint locally...\n');
+console.log('Testing API endpoint locally...\n');
 handler(mockReq, mockRes);
